@@ -29,11 +29,7 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
   })
 
   it('permite Pilar 3 cuando existe oferta definida aunque no esté validada plenamente', () => {
-    const answers = base()
-    choose('Q2', 'defined', answers)
-    choose('Q6', 'rare', answers)
-    choose('Q10', 'p3', answers)
-    choose('Q14', 'content', answers)
+    const answers: Answers = { Q2: 'defined', Q6: 'rare', Q10: 'p3', Q14: 'content' }
     const result = calculateResult(questions, answers)
     expect(result.primary === 'P3' || result.secondary === 'P3').toBe(true)
   })
@@ -55,6 +51,11 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
     choose('Q7', 'overload', answers)
     choose('Q8', 'method', answers)
     choose('Q9', 'teach', answers)
+    choose('Q3', 'secure', answers)
+    choose('Q5', 'authority', answers)
+    choose('Q6', 'system', answers)
+    choose('Q12', 'time', answers)
+    choose('Q13', 'clients', answers)
     choose('Q10', 'p4', answers)
     choose('Q11', 'capacity', answers)
     choose('Q14', 'evolution', answers)
