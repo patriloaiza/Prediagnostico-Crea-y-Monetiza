@@ -30,14 +30,14 @@ export function calculateResult(questions: Question[], answers: Answers): Assess
   const q9 = questions.find(q => q.id === 'Q9')?.options.find(o => o.id === answers.Q9)
   const notes: string[] = []
 
-  const offerReady = ['validated'].includes(answers.Q2)
-  const payingClients = ['some', 'many'].includes(answers.Q4)
+  const offerReady = ['defined', 'validated'].includes(answers.Q2)
+  const payingClients = ['few', 'some', 'many'].includes(answers.Q4)
   const activeBusiness = ['time', 'consolidated'].includes(answers.Q1)
   const p4Eligible = activeBusiness && offerReady && payingClients
   const p3Eligible = ['defined', 'validated'].includes(answers.Q2)
-  const p5Intent = answers.Q10 === 'p5' || answers.Q7 === 'tools' || answers.Q11 === 'infrastructure' || answers.Q12 === 'systems' || answers.Q13 === 'tools' || answers.Q13 === 'design' || answers.Q14 === 'ecosystem'
+  const p5Intent = answers.Q10 === 'p5' || answers.Q7 === 'tools' || answers.Q11 === 'infrastructure' || answers.Q12 === 'systems' || answers.Q14 === 'ecosystem'
 
-  if (answers.Q2 === 'validated' && ['none', 'transition'].includes(answers.Q4)) {
+  if (['defined', 'validated'].includes(answers.Q2) && ['none', 'transition'].includes(answers.Q4)) {
     notes.push('Hay una diferencia entre la oferta que describes como validada y la ausencia de clientes de pago recientes. Conviene confirmar si la validación ocurrió antes o si cambió tu actividad.')
   }
   if (answers.Q1 === 'consolidated' && ['none', 'few', 'transition'].includes(answers.Q4)) {
