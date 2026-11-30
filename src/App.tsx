@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, ClipboardList, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ClipboardList, RotateCcw, Sparkles, Target, Eye, Layers3, AlertCircle, ShieldCheck } from 'lucide-react'
 import { questions } from './data/questions'
 import { calculateResult, pillarInfo } from './engine'
-import type { Answers } from './types'
+import type { Answers, PillarId } from './types'
+
+const optionLabel = (questionId: string, answerId: string) =>
+  questions.find(q => q.id === questionId)?.options.find(o => o.id === answerId)?.label ?? ''
 
 function App() {
   const [answers, setAnswers] = useState<Answers>({})
@@ -15,9 +18,7 @@ function App() {
   const primary = result.primary
   const secondary = result.secondary
 
-  const choose = (optionId: string) => {
-    setAnswers(prev => ({ ...prev, [current.id]: optionId }))
-  }
+  const choose = (optionId: string) => setAnswers(prev => ({ ...prev, [current.id]: optionId }))
   const next = () => {
     if (!selected) return
     if (step === questions.length - 1) setShowResults(true)
@@ -29,41 +30,127 @@ function App() {
     setShowResults(false)
   }
 
+  const profile = answers.Q1 === 'consolidated'
+    ? 'Profesional con actividad consolidada en etapa de evolución'
+    : answers.Q1 === 'time'
+      ? 'Profesional cuya actividad depende en gran medida de su tiempo'
+      : answers.Q1 === 'experience'
+        ? 'Profesional con experiencia por estructurar en una oferta'
+        : answers.Q1 === 'transition'
+          ? 'Profesional en transición o exploración de una nueva dirección'
+          : 'Situación profesional por profundizar'
+
+  const evidence = primary ? questions
+    .filter(q => ['Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q11','Q12'].includes(q.id))
+    .map(q => ({ question: q, option: q.options.find(o => o.id === answers[q.id]) }))
+    .filter(item => item.option && item.option.affinity[primary] >= 4)
+    .slice(0, 4) : []
+
+  const findings = [
+    { title: 'Oferta y modelo', text: answers.Q2 ? optionLabel('Q2', answers.Q2) : 'Información pendiente', active: !!answers.Q2 },
+    { title: 'Validación comercial', text: answers.Q4 ? optionLabel('Q4', answers.Q4) : 'Información pendiente', active: !!answers.Q4 },
+    { title: 'Visibilidad y comunicación', text: answers.Q5 ? optionLabel('Q5', answers.Q5) : 'Información pendiente', active: !!answers.Q5 },
+    { title: 'Capacidad y operación', text: answers.Q7 ? optionLabel('Q7', answers.Q7) : 'Información pendiente', active: !!answers.Q7 },
+    { title: 'Método y activos', text: answers.Q8 ? optionLabel('Q8', answers.Q8) : 'Información pendiente', active: !!answers.Q8 },
+    { title: 'Organización de procesos', text: answers.Q9 ? optionLabel('Q9', answers.Q9) : 'Información pendiente', active: !!answers.Q9 },
+  ]
+
+  const rationale: Record<PillarId, string> = {
+    P1: 'Las respuestas apuntan a que conviene ordenar primero la base del negocio: qué ofreces, a quién ayudas, qué valor entregas, cómo estructuras tus precios y cómo se contrata tu servicio. Sin esa claridad, otras acciones pueden quedar desconectadas.',
+    P2: 'La principal oportunidad está en hacer visible y comprensible tu trayectoria. El trabajo debe ayudar a expresar tu diferencial, fortalecer tu posicionamiento y conectar tu experiencia con una percepción clara de autoridad.',
+    P3: 'La oferta tiene una base suficientemente definida para trabajar la comunicación. La prioridad es organizar un sistema de contenido con intención, consistencia y conexión con las oportunidades que deseas generar.',
+    P4: 'Tus respuestas muestran señales de una actividad en marcha que necesita decisiones de evolución. La jornada permite analizar el modelo actual, identificar dependencias, decidir prioridades y construir una hoja de ruta. No incluye implementación ni seguimiento.',
+    P5: 'La necesidad identificada apunta a infraestructura digital. El ecosistema prediseñado puede conectar los activos y procesos definidos mediante web, funnel, automatizaciones, WhatsApp, email y CRM. Antes de confirmar, se valida el encaje del alcance y los insumos disponibles.',
+  }
+
+  const firstAction: Record<PillarId, string> = {
+    P1: 'Clarificar la oferta principal, su transformación, alcance, diferenciación, precio y proceso de contratación.',
+    P2: 'Definir el posicionamiento, los atributos de autoridad y los mensajes que hacen reconocible tu experiencia.',
+    P3: 'Diseñar los pilares editoriales, los formatos, la frecuencia sostenible y el recorrido del contenido hacia una conversación comercial.',
+    P4: 'Preparar la información del negocio y las decisiones que necesitas resolver para aprovechar la jornada estratégica de 8 horas.',
+    P5: 'Confirmar que el objetivo y los procesos encajan con la solución prediseñada; después reunir textos, imágenes, datos y accesos necesarios.',
+  }
+
+  const notFirst = primary === 'P1'
+    ? 'No comenzar invirtiendo en más contenido, publicidad o automatizaciones antes de aclarar la oferta y el proceso comercial.'
+    : primary === 'P2'
+      ? 'No aumentar el volumen de publicaciones sin antes hacer reconocible tu diferencial y tu posicionamiento.'
+      : primary === 'P3'
+        ? 'No producir contenido de forma aislada ni publicar por obligación: primero debe existir un sistema conectado con la oferta.'
+        : primary === 'P4'
+          ? 'No añadir herramientas o automatizaciones antes de decidir qué debe cambiar en el modelo y en la operación.'
+          : 'No contratar herramientas por separado ni empezar una implementación sin validar el alcance, los responsables y los insumos.'
+
   if (showResults && primary) {
     return <main className="shell">
-      <header className="topbar"><div className="brand-mark">CYM</div><div><strong>CREA Y MONETIZA</strong><span>Prediagnóstico estratégico</span></div></header>
+      <header className="topbar"><div className="brand-mark">PL</div><div><strong>PATRICIA LOAIZA <span className="brand-divider">|</span> CREA Y MONETIZA®</strong><span>Prediagnóstico estratégico</span></div></header>
       <section className="results">
-        <div className="eyebrow"><Sparkles size={15}/> TU MAPA DE EVOLUCIÓN</div>
-        <h1>Tu experiencia tiene más posibilidades de las que quizá estás aprovechando.</h1>
-        <p className="lead">Estas respuestas nos ofrecen una primera lectura de tu momento profesional y de dónde conviene concentrar tus esfuerzos.</p>
+        <div className="eyebrow"><Sparkles size={15}/> TU LECTURA ESTRATÉGICA</div>
+        <h1>Esto es lo que tus respuestas nos permiten comprender.</h1>
+        <p className="lead">No es una etiqueta ni una evaluación de tu capacidad. Es una lectura inicial para reconocer dónde estás, qué necesita atención y cuál podría ser el primer paso.</p>
+
+        <section className="profile-panel">
+          <span className="section-label">TU MOMENTO PROFESIONAL</span>
+          <h2>{profile}</h2>
+          <p>Esta lectura combina tu etapa actual, la situación de tu oferta, la actividad comercial, tu comunicación y la forma en que organizas tu conocimiento.</p>
+        </section>
+
         <div className="recommendation">
-          <div className="recommendation-label">PILAR RECOMENDADO PARA EMPEZAR</div>
+          <div className="recommendation-label">PRIORIDAD RECOMENDADA</div>
           <div className="pillar-number">{primary}</div>
           <h2>{pillarInfo[primary].name}</h2>
-          <p>{pillarInfo[primary].description}</p>
+          <p>{rationale[primary]}</p>
+          <div className="recommendation-action"><Target size={17}/><span><strong>Primer foco de trabajo</strong>{firstAction[primary]}</span></div>
         </div>
-        {secondary && <div className="next-step"><span className="eyebrow">POSIBLE SIGUIENTE ETAPA</span><h3>{pillarInfo[secondary].name}</h3><p>Podría tener sentido abordarlo después, una vez confirmada la prioridad inicial y los avances del primer proceso.</p></div>}
-        <div className="score-card">
-          <div className="section-heading"><div><span className="eyebrow">LECTURA COMPARATIVA</span><h2> afinidad por pilar</h2></div><span className="confidence">Confianza {result.confidence}</span></div>
+
+        <section className="analysis-section">
+          <div className="section-title"><Eye size={18}/><div><span className="section-label">LO QUE OBSERVAMOS</span><h2>Hallazgos de tu situación</h2></div></div>
+          <div className="finding-grid">
+            {findings.filter(f => f.active).map(f => <article className="finding" key={f.title}><strong>{f.title}</strong><p>{f.text}</p></article>)}
+          </div>
+        </section>
+
+        <section className="analysis-section">
+          <div className="section-title"><ShieldCheck size={18}/><div><span className="section-label">RESPUESTAS QUE SUSTENTAN LA LECTURA</span><h2>Evidencias principales</h2></div></div>
+          {evidence.length ? <div className="evidence-list">{evidence.map(({question,option}) => <article className="evidence-item" key={question.id}><span>{question.id}</span><div><strong>{question.title}</strong><p>{option?.label}</p></div></article>)}</div> : <p className="muted">No hay suficientes respuestas específicas para destacar evidencias concluyentes. Conviene profundizar en el diagnóstico individual.</p>}
+        </section>
+
+        {result.notes.length > 0 && <section className="analysis-section caution">
+          <div className="section-title"><AlertCircle size={18}/><div><span className="section-label">PUNTOS POR CONFIRMAR</span><h2>Aspectos que requieren conversación</h2></div></div>
+          {result.notes.map((note, i) => <p className="note" key={i}>{note}</p>)}
+        </section>}
+
+        <section className="analysis-section">
+          <div className="section-title"><Layers3 size={18}/><div><span className="section-label">SECUENCIA POSIBLE</span><h2>Qué podría venir después</h2></div></div>
+          {secondary ? <div className="next-step"><span className="next-code">{secondary}</span><div><h3>{pillarInfo[secondary].name}</h3><p>Podría abordarse después de trabajar la prioridad inicial y comprobar que esta siguiente necesidad sigue siendo relevante. No es una contratación automática.</p></div></div> : <p className="muted">Con la información actual no recomendamos fijar un segundo pilar. Primero conviene avanzar y confirmar qué necesidad aparece después.</p>}
+        </section>
+
+        <section className="analysis-section">
+          <div className="section-title"><Target size={18}/><div><span className="section-label">ORDEN DE PRIORIDADES</span><h2>Qué no conviene hacer primero</h2></div></div>
+          <p className="not-first">{notFirst}</p>
+        </section>
+
+        <section className="score-card">
+          <div className="section-heading"><div><span className="section-label">COMPARACIÓN DE AFINIDAD</span><h2>Lectura de los cinco pilares</h2></div><span className={'confidence confidence-' + result.confidence}>Confianza {result.confidence}</span></div>
           {result.scores.map(item => <div className="score-row" key={item.pillar}>
-            <div className="score-name"><span>{item.pillar} · {pillarInfo[item.pillar].short}</span><strong>{item.score}</strong></div>
+            <div className="score-name"><span>{item.pillar} · {pillarInfo[item.pillar].name}</span><strong>{item.score}</strong></div>
             <div className="track"><div className="fill" style={{ width: item.score + '%' }}/></div>
           </div>)}
-          <p className="fine-print">Los porcentajes expresan afinidad relativa según tus respuestas; no son una medición de tu capacidad profesional ni una promesa de resultados.</p>
-        </div>
-        {result.notes.length > 0 && <div className="insights"><h3>Aspectos que conviene profundizar</h3>{result.notes.map((note, i) => <p key={i}>{note}</p>)}</div>}
-        <div className="closing">
-          <h3>El siguiente paso es conversar sobre tu contexto.</h3>
-          <p>Este prediagnóstico es orientativo. La recomendación debe confirmarse en un diagnóstico individual, revisando tu situación, tus objetivos y los detalles de implementación.</p>
-          <div className="result-actions"><button className="button secondary" onClick={restart}><RotateCcw size={16}/> Volver a empezar</button><button className="button primary" onClick={() => window.print()}>Imprimir resultado</button></div>
-        </div>
+          <p className="fine-print">Los valores representan afinidad relativa según las respuestas y no una probabilidad de éxito, una calificación personal ni una promesa de resultados.</p>
+        </section>
+
+        <section className="closing">
+          <h2>Esta es una primera lectura, no una conclusión definitiva.</h2>
+          <p>En el diagnóstico individual revisaremos tu contexto, contrastaremos las respuestas, resolveremos dudas y confirmaremos si este pilar es el punto de partida adecuado. La recomendación no implica contratar un servicio.</p>
+          <div className="result-actions"><button className="button secondary" onClick={restart}><RotateCcw size={16}/> Volver a empezar</button><button className="button primary" onClick={() => window.print()}>Imprimir mi lectura</button></div>
+        </section>
       </section>
-      <footer>CREA Y MONETIZA® · Una metodología para convertir experiencia en activos y oportunidades.</footer>
+      <footer>PATRICIA LOAIZA · CREA Y MONETIZA® · Tu experiencia. Tu método. Tu legado.</footer>
     </main>
   }
 
   return <main className="shell">
-    <header className="topbar"><div className="brand-mark">CYM</div><div><strong>CREA Y MONETIZA</strong><span>Prediagnóstico estratégico</span></div></header>
+    <header className="topbar"><div className="brand-mark">PL</div><div><strong>PATRICIA LOAIZA <span className="brand-divider">|</span> CREA Y MONETIZA®</strong><span>Prediagnóstico estratégico</span></div></header>
     {step === -1 ? <section className="intro">
       <div className="eyebrow"><Sparkles size={15}/> TU EXPERIENCIA ES UN CAPITAL</div>
       <h1>¿Qué puedes construir con todo lo que ya sabes?</h1>
@@ -93,11 +180,11 @@ function App() {
       </div>
       <div className="question-nav">
         <button className="button secondary" onClick={() => setStep(s => Math.max(-1, s - 1))}><ArrowLeft size={16}/> Anterior</button>
-        <button className="button primary" disabled={!selected} onClick={next}>{step === questions.length - 1 ? 'Ver mi resultado' : 'Continuar'} <ArrowRight size={16}/></button>
+        <button className="button primary" disabled={!selected} onClick={next}>{step === questions.length - 1 ? 'Ver mi lectura' : 'Continuar'} <ArrowRight size={16}/></button>
       </div>
       <p className="save-note">Tus respuestas permanecen en esta sesión del navegador y no se envían a terceros.</p>
     </section>}
-    <footer>CREA Y MONETIZA® · Convierte tu experiencia en un activo.</footer>
+    <footer>PATRICIA LOAIZA · CREA Y MONETIZA® · Tu experiencia. Tu método. Tu legado.</footer>
   </main>
 }
 
