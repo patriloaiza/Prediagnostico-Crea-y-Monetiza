@@ -72,7 +72,9 @@ export function calculateResult(questions: Question[], answers: Answers): Assess
   if (primary === 'P5' && !p4Eligible) secondary = null
   if (primary === 'P4' && !p5Intent) secondary = null
 
-  if (primary === 'P5') notes.push('Antes de confirmar el alcance, será necesario validar que la solución prediseñada responda a tu objetivo y revisar insumos, contenidos, accesos y disponibilidad de una subcuenta GHL o alternativa. Estos pendientes se pueden preparar; no son un bloqueo automático.')\n\n  const diff = ranked.length > 1 ? ranked[0].score - ranked[1].score : 100
+  if (primary === 'P5') notes.push('Antes de confirmar el alcance, será necesario validar que la solución prediseñada responda a tu objetivo y revisar insumos, contenidos, accesos y disponibilidad de una subcuenta GHL o alternativa. Estos pendientes se pueden preparar; no son un bloqueo automático.')
+
+  const diff = ranked.length > 1 ? ranked[0].score - ranked[1].score : 100
   let confidence: AssessmentResult['confidence'] = 'alta'
   if (missingEssentials.length >= 2 || notes.some(n => n.includes('diferencia'))) confidence = 'baja'
   else if (missingEssentials.length === 1 || diff < 10 || notes.length > 0) confidence = 'media'
