@@ -7,7 +7,7 @@ import type { Answers, PillarId } from './types'
 const optionLabel = (questionId: string, answerId: string) =>
   questions.find(q => q.id === questionId)?.options.find(o => o.id === answerId)?.label ?? ''
 
-const isValidEmail = (value: string) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)
+const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 
 function App() {
   const [answers, setAnswers] = useState<Answers>({})
