@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, ClipboardList, RotateCcw, Sparkles } from 'lucide-react'
 import { questions } from './data/questions'
 import { calculateResult, pillarInfo } from './engine'
-import type { Answers, PillarId } from './types'
+import type { Answers } from './types'
 
 function App() {
   const [answers, setAnswers] = useState<Answers>({})
