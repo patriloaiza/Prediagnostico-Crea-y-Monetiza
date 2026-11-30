@@ -181,13 +181,31 @@ function App() {
       <header className="topbar"><div className="brand-mark">PL</div><div><strong>PATRICIA LOAIZA <span className="brand-divider">|</span> CREA Y MONETIZA®</strong><span>Prediagnóstico estratégico</span></div></header>
       <section className="results">
         <div className="eyebrow"><Sparkles size={15}/> TU LECTURA ESTRATÉGICA</div>
-        <h1>Esto es lo que tus respuestas nos permiten comprender.</h1>
+        <h1>{context.name ? context.name + ', esto es lo que tus respuestas nos permiten comprender.' : 'Esto es lo que tus respuestas nos permiten comprender.'}</h1>
         <p className="lead">No es una etiqueta ni una evaluación de tu capacidad. Es una lectura inicial para reconocer dónde estás, qué necesita atención y cuál podría ser el primer paso.</p>
 
         <section className="profile-panel">
           <span className="section-label">TU MOMENTO PROFESIONAL</span>
           <h2>{profile}</h2>
           <p>Esta lectura combina tu etapa actual, la situación de tu oferta, la actividad comercial, tu comunicación y la forma en que organizas tu conocimiento.</p>
+        </section>
+
+        <section className="context-summary">
+          <span className="section-label">CONTEXTO QUE NOS COMPARTISTE</span>
+          <div className="context-summary-grid">
+            <div><strong>Profesión</strong><p>{context.profession}</p></div>
+            <div><strong>A quién ayudas</strong><p>{context.audience}</p></div>
+            <div><strong>Modelo comercial</strong><p>{context.businessModel}</p></div>
+            <div><strong>Situación con clientes</strong><p>{context.clientSituation}</p></div>
+            {context.brand && <div><strong>Marca / empresa</strong><p>{context.brand}</p></div>}
+            {context.role && <div><strong>Rol</strong><p>{context.role}</p></div>}
+          </div>
+        </section>
+
+        <section className="analysis-section core-problem">
+          <div className="section-title"><Target size={18}/><div><span className="section-label">EL OBSTÁCULO CENTRAL</span><h2>Qué está limitando tu siguiente etapa</h2></div></div>
+          <p className="core-problem-text">{coreProblem}</p>
+          <p className="muted">Esta conclusión se formula a partir de tus respuestas y debe contrastarse con tu contexto real. No define tu capacidad ni tu potencial.</p>
         </section>
 
         <div className="recommendation">
@@ -199,11 +217,16 @@ function App() {
         </div>
 
         <section className="analysis-section psych-section">
-          <div className="section-title"><Sparkles size={18}/><div><span className="section-label">UNA LECTURA MÁS HUMANA</span><h2>Lo que podría estar ocurriendo detrás del freno</h2></div></div>
-          <p className="psych-pattern">{psychologicalInsight[primary].pattern}</p>
-          <p className="psych-reframe">{psychologicalInsight[primary].reframe}</p>
-          <div className="reflection-question"><strong>Una pregunta para reflexionar</strong><p>{psychologicalInsight[primary].reflection}</p></div>
-          <p className="psych-disclaimer">Esta reflexión se basa en tus respuestas sobre tu situación profesional. No es una evaluación psicológica ni un diagnóstico clínico; es una invitación a mirar tus decisiones y barreras con mayor claridad.</p>
+          <div className="section-title"><Sparkles size={18}/><div><span className="section-label">LECTURA PSICOLÓGICA Y CONDUCTUAL</span><h2>Patrones que conviene observar</h2></div></div>
+          <p className="psych-intro">No buscamos etiquetarte ni atribuirte motivos que no has expresado. Estas observaciones conectan tus respuestas con posibles patrones de decisión y comportamiento que puedes revisar.</p>
+          {behavioralInsights.length ? <div className="behavioral-list">{behavioralInsights.map((item, index) => <article className="behavioral-card" key={item.title}>
+            <span className="behavioral-index">0{index + 1}</span><h3>{item.title}</h3>
+            <p><strong>Lo que muestran tus respuestas</strong>{item.observation}</p>
+            <p><strong>Un patrón posible para explorar</strong>{item.possiblePattern}</p>
+            <p><strong>Una nueva perspectiva</strong>{item.reframe}</p>
+            <div className="behavioral-action"><strong>Acción inicial sugerida</strong>{item.action}</div>
+          </article>)}</div> : <div className="reflection-question"><strong>Una pregunta para reflexionar</strong><p>{psychologicalInsight[primary].reflection}</p></div>}
+          <p className="psych-disclaimer">Esta lectura es educativa y orientativa. No constituye evaluación psicológica ni diagnóstico clínico. Las hipótesis deben conversarse y no sustituyen la comprensión de tu historia y contexto.</p>
         </section>
 
         <section className="analysis-section">
@@ -242,10 +265,18 @@ function App() {
           <p className="fine-print">Los valores representan afinidad relativa según las respuestas y no una probabilidad de éxito, una calificación personal ni una promesa de resultados.</p>
         </section>
 
+        <section className="clarity-cta">
+          <span className="section-label">TU SIGUIENTE PASO</span>
+          <h2>No tienes que resolverlo todo por tu cuenta.</h2>
+          <p>En una sesión gratuita de claridad revisaremos tu situación, contrastaremos esta lectura y definiremos una prioridad concreta para tu siguiente etapa profesional.</p>
+          <ul><li>Comprenderemos el principal obstáculo que necesitas resolver.</li><li>Revisaremos si la recomendación corresponde a tu realidad.</li><li>Te llevarás una orientación sobre el primer paso que puedes dar.</li></ul>
+          {bookingUrl ? <a className="button primary booking-button" href={bookingUrl} target="_blank" rel="noreferrer">AGENDAR MI SESIÓN GRATUITA DE CLARIDAD <ArrowRight size={17}/></a> : <div className="booking-pending">El enlace de agenda se habilitará cuando conectemos tu calendario. En esta versión de prueba no se realizan reservas.</div>}
+          <p className="cta-reassurance">Conversación gratuita y sin compromiso de contratación.</p>
+        </section>
         <section className="closing">
-          <h2>Esta es una primera lectura, no una conclusión definitiva.</h2>
-          <p>En el diagnóstico individual revisaremos tu contexto, contrastaremos las respuestas, resolveremos dudas y confirmaremos si este pilar es el punto de partida adecuado. La recomendación no implica contratar un servicio.</p>
-          <div className="result-actions"><button className="button secondary" onClick={restart}><RotateCcw size={16}/> Volver a empezar</button><button className="button primary" onClick={() => window.print()}>Imprimir mi lectura</button></div>
+          <h2>Una primera lectura para tomar mejores decisiones.</h2>
+          <p>La recomendación es orientativa. En el diagnóstico individual confirmaremos el contexto, resolveremos contradicciones y validaremos el orden de trabajo. No implica contratar un servicio.</p>
+          <div className="result-actions"><button className="button secondary" onClick={restart}><RotateCcw size={16}/> Volver a empezar</button><button className="button primary" onClick={() => window.print()}>Guardar / imprimir resultado</button></div>
         </section>
       </section>
       <footer>PATRICIA LOAIZA · CREA Y MONETIZA® · Tu experiencia. Tu método. Tu legado.</footer>
