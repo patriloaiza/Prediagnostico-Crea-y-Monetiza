@@ -9,8 +9,11 @@ const optionLabel = (questionId: string, answerId: string) =>
 
 function App() {
   const [answers, setAnswers] = useState<Answers>({})
-  const [step, setStep] = useState(-1)
+  const [step, setStep] = useState(-2)
   const [showResults, setShowResults] = useState(false)
+  const [context, setContext] = useState({ name: '', email: '', profession: '', audience: '', businessModel: '', clientSituation: '', brand: '', role: '' })
+  const [contextError, setContextError] = useState('')
+  const bookingUrl = (import.meta as any).env?.VITE_BOOKING_URL ?? ''
   const result = useMemo(() => calculateResult(questions, answers), [answers])
   const answeredCount = Object.keys(answers).length
   const current = questions[step]
@@ -26,7 +29,7 @@ function App() {
   }
   const restart = () => {
     setAnswers({})
-    setStep(-1)
+    setStep(-2)
     setShowResults(false)
   }
 
@@ -98,6 +101,70 @@ function App() {
       reflection: '¿Qué proceso concreto te gustaría que funcionara con menos intervención manual y qué tendría que estar claro antes de automatizarlo?'
     }
   }
+
+  const behavioralInsights = (() => {
+    const items: { title: string; observation: string; possiblePattern: string; reframe: string; action: string }[] = []
+    if (answers.Q3 === 'price') items.push({
+      title: 'Dificultad para comunicar tus honorarios',
+      observation: 'Has señalado que dudas al comunicar tus precios, los justificas o recurres a descuentos.',
+      possiblePattern: 'La conversación sobre el precio podría convertirse en una búsqueda de aprobación, en lugar de una explicación clara del alcance y el valor. Es una hipótesis para explorar, no una conclusión sobre tu autoestima.',
+      reframe: 'Comunicar un precio con claridad no exige convencer a todo el mundo. Exige comprender qué transformación ofreces, qué incluye tu trabajo y para quién tiene sentido.',
+      action: 'Antes de modificar tus precios, define el resultado, el alcance, los límites y los criterios de tu oferta.'
+    })
+    if (answers.Q12 === 'ideas' || answers.Q13 === 'direction') items.push({
+      title: 'Dispersión ante demasiadas posibilidades',
+      observation: 'Tus respuestas indican que tienes varias ideas o alternativas y te cuesta elegir una dirección.',
+      possiblePattern: 'Explorar opciones puede dar sensación de avance y protegerte de tomar una decisión que cierre otras posibilidades. El costo aparece cuando la exploración se prolonga y ninguna alternativa llega a probarse.',
+      reframe: 'Elegir una prioridad no significa renunciar para siempre a tus otras capacidades. Significa crear un orden para convertir una de ellas en un resultado concreto.',
+      action: 'Selecciona una audiencia, un problema prioritario y una oferta inicial para validar antes de abrir nuevas líneas.'
+    })
+    if (answers.Q13 === 'training') items.push({
+      title: 'Aprendizaje que aún no se convierte en acción',
+      observation: 'Has invertido en formación, pero reconoces que no siempre se convirtió en una estrategia aplicada.',
+      possiblePattern: 'Seguir aprendiendo puede ser útil, aunque también puede aplazar decisiones más expuestas: elegir una oferta, presentarla, recibir retroalimentación y ajustar.',
+      reframe: 'Tu siguiente avance quizá no dependa de saber más, sino de aplicar deliberadamente lo que ya has aprendido.',
+      action: 'Elige un aprendizaje que ya tienes y conviértelo en una oferta, una conversación con clientes o un activo concreto.'
+    })
+    if (answers.Q5 === 'unclear' || answers.Q5 === 'private' || answers.Q12 === 'visibility') items.push({
+      title: 'Experiencia poco visible para quienes todavía no te conocen',
+      observation: 'Tu trayectoria parece tener más presencia en tu círculo cercano que en una propuesta pública fácil de reconocer.',
+      possiblePattern: 'Cuando no hay un mensaje claro o no se encuentra una forma cómoda de mostrarse, la experiencia puede permanecer dentro de relaciones conocidas y recomendaciones.',
+      reframe: 'Hacer visible tu experiencia no significa convertirte en influencer. Significa facilitar que las personas adecuadas comprendan qué sabes resolver y por qué confiar en tu criterio.',
+      action: 'Prepara una explicación sencilla de a quién ayudas, qué problema abordas y qué experiencia respalda tu enfoque.'
+    })
+    if (answers.Q6 === 'rare' || answers.Q6 === 'occasional' || answers.Q6 === 'no_leads' || answers.Q12 === 'consistency') items.push({
+      title: 'Comunicación sin un sistema sostenible',
+      observation: 'Has indicado que publicas poco, de manera irregular o sin atraer conversaciones relevantes.',
+      possiblePattern: 'Cuando cada publicación requiere empezar desde cero, la comunicación depende de la motivación del momento y compite con otras responsabilidades.',
+      reframe: 'La constancia no tiene que depender de exigirte más. Puede apoyarse en una estructura que reutilice tus conocimientos y responda a preguntas reales de tu audiencia.',
+      action: 'Define tres temas recurrentes conectados con tu oferta y una frecuencia que puedas mantener.'
+    })
+    if (answers.Q1 === 'time' || answers.Q7 === 'overload' || answers.Q12 === 'time') items.push({
+      title: 'Dependencia de tu tiempo y energía',
+      observation: 'Tus respuestas muestran que una parte importante de la entrega y los ingresos depende de tu intervención directa.',
+      possiblePattern: 'La responsabilidad por mantener la calidad puede llevarte a conservar tareas y decisiones que solo tú realizas, incluso cuando algunas podrían organizarse o documentarse.',
+      reframe: 'Crecer no necesariamente significa atender más personas. Puede significar revisar qué valor debe seguir dependiendo de ti y qué procesos necesitan otra estructura.',
+      action: 'Identifica una tarea repetitiva que consuma tiempo y documenta cómo se realiza antes de pensar en delegarla o automatizarla.'
+    })
+    if (answers.Q7 === 'tools' || answers.Q12 === 'systems' || answers.Q13 === 'tools') items.push({
+      title: 'Tecnología antes de ordenar el proceso',
+      observation: 'Has señalado dificultades con herramientas, automatizaciones o procesos digitales.',
+      possiblePattern: 'Cuando los pasos de una experiencia comercial no están definidos, incorporar herramientas puede aumentar la complejidad en lugar de reducirla.',
+      reframe: 'La tecnología es más útil cuando sirve a un proceso claro y a una necesidad concreta.',
+      action: 'Dibuja el recorrido desde el primer contacto hasta la entrega del servicio e identifica el punto específico que necesita apoyo.'
+    })
+    return items.slice(0, 3)
+  })()
+
+  const coreProblem = primary === 'P1'
+    ? 'La oferta y el modelo comercial todavía necesitan estructura para que tu experiencia se convierta en una propuesta clara y contratable.'
+    : primary === 'P2'
+      ? 'Tu trayectoria y tu diferencial todavía no son suficientemente visibles o comprensibles para las personas que no te conocen.'
+      : primary === 'P3'
+        ? 'Tu comunicación necesita un sistema que conecte el conocimiento que compartes con tu oferta y con oportunidades reales.'
+        : primary === 'P4'
+          ? 'Tu actividad está en marcha, pero la forma actual de operar puede limitar su evolución y aumentar tu dependencia del tiempo.'
+          : 'Hay una necesidad de infraestructura digital que debe responder a un proceso y objetivo comercial concretos.'
 
   const notFirst = primary === 'P1'
     ? 'No comenzar invirtiendo en más contenido, publicidad o automatizaciones antes de aclarar la oferta y el proceso comercial.'
@@ -187,17 +254,34 @@ function App() {
 
   return <main className="shell">
     <header className="topbar"><div className="brand-mark">PL</div><div><strong>PATRICIA LOAIZA <span className="brand-divider">|</span> CREA Y MONETIZA®</strong><span>Prediagnóstico estratégico</span></div></header>
-    {step === -1 ? <section className="intro">
-      <div className="eyebrow"><Sparkles size={15}/> TU EXPERIENCIA ES UN CAPITAL</div>
-      <h1>¿Qué puedes construir con todo lo que ya sabes?</h1>
-      <p className="lead">Tu trayectoria reúne conocimientos, habilidades y aprendizajes que pueden convertirse en una propuesta profesional más clara, visible y estructurada.</p>
+    {step === -2 ? <section className="intro">
+      <div className="eyebrow"><Sparkles size={15}/> CREA Y MONETIZA® · PREDIAGNÓSTICO ESTRATÉGICO</div>
+      <h1>Tu experiencia tiene un valor que quizá todavía no estás aprovechando.</h1>
+      <p className="lead">Tener experiencia y saber convertirla en una propuesta profesional visible, estructurada y comercializable son dos cosas diferentes. Este ejercicio te ayudará a comprender qué puede estar frenando tu siguiente etapa y qué conviene resolver primero.</p>
       <div className="intro-points">
-        <div><span className="point-icon"><ClipboardList size={20}/></span><div><strong>14 preguntas para comprender tu momento</strong><p>No es un examen. Queremos conocer tu realidad profesional.</p></div></div>
-        <div><span className="point-icon"><Sparkles size={20}/></span><div><strong>Una lectura estratégica de tus necesidades</strong><p>Identificaremos qué conviene trabajar primero y qué podría venir después.</p></div></div>
-        <div><span className="point-icon"><Check size={20}/></span><div><strong>Una recomendación basada en contexto</strong><p>Contrastamos lo que deseas con las condiciones actuales de tu negocio.</p></div></div>
+        <div><span className="point-icon"><ClipboardList size={20}/></span><div><strong>14 preguntas para comprender tu momento</strong><p>Además de tu contexto profesional y comercial.</p></div></div>
+        <div><span className="point-icon"><Sparkles size={20}/></span><div><strong>Una lectura psicológica y estratégica</strong><p>Reconoceremos posibles patrones, barreras y oportunidades sin etiquetarte.</p></div></div>
+        <div><span className="point-icon"><Check size={20}/></span><div><strong>Una ruta de solución priorizada</strong><p>Comprenderás qué trabajar primero y qué puede venir después.</p></div></div>
       </div>
-      <div className="privacy-note">Tus respuestas se utilizan para generar esta lectura en pantalla. En esta versión inicial no se envían a ningún CRM ni se guardan en un servidor.</div>
-      <button className="button primary start" onClick={() => setStep(0)}>Comenzar prediagnóstico <ArrowRight size={17}/></button>
+      <div className="privacy-note">Versión de prueba: tus respuestas se procesan en esta sesión del navegador. No se envían a GHL, no se envían correos y no se guardan en un servidor.</div>
+      <button className="button primary start" onClick={() => setStep(-1)}>Comenzar mi reflexión <ArrowRight size={17}/></button>
+    </section> : step === -1 ? <section className="context-form">
+      <div className="question-kicker">PASO INICIAL · CONTEXTO PROFESIONAL Y COMERCIAL</div>
+      <h1>Antes de comenzar, cuéntanos un poco sobre tu actividad.</h1>
+      <p className="question-prompt">Estas respuestas nos ayudan a interpretar tu situación real y no solo tus percepciones.</p>
+      <div className="context-grid">
+        <label>Nombre completo<input value={context.name} onChange={e=>setContext(v=>({...v,name:e.target.value}))} placeholder="Tu nombre"/></label>
+        <label>Correo electrónico<input type="email" value={context.email} onChange={e=>setContext(v=>({...v,email:e.target.value}))} placeholder="tu@correo.com"/></label>
+        <label>Profesión o área de conocimiento<input value={context.profession} onChange={e=>setContext(v=>({...v,profession:e.target.value}))} placeholder="Ej. Psicología, consultoría, medicina"/></label>
+        <label>¿A quién ayudas y con qué?<textarea value={context.audience} onChange={e=>setContext(v=>({...v,audience:e.target.value}))} placeholder="Describe brevemente a quién ayudas y qué situación resuelves."/></label>
+        <label>¿Cómo comercializas actualmente tu conocimiento o servicios?<select value={context.businessModel} onChange={e=>setContext(v=>({...v,businessModel:e.target.value}))}><option value="">Selecciona una opción</option><option>Servicios individuales o consultoría</option><option>Programas, talleres o cursos</option><option>Productos o recursos digitales</option><option>Combinación de servicios y productos</option><option>Aún no comercializo una oferta</option><option>Otro modelo</option></select></label>
+        <label>¿Cómo describirías tu situación actual con clientes de pago?<select value={context.clientSituation} onChange={e=>setContext(v=>({...v,clientSituation:e.target.value}))}><option value="">Selecciona una opción</option><option>Aún no tengo clientes de pago</option><option>Clientes esporádicos o irregulares</option><option>Clientes de manera recurrente</option><option>Tengo demanda, pero mi capacidad es limitada</option><option>Estoy en transición o redefiniendo mi actividad</option></select></label>
+        <label>Nombre de tu marca o empresa (opcional)<input value={context.brand} onChange={e=>setContext(v=>({...v,brand:e.target.value}))} placeholder="Nombre comercial"/></label>
+        <label>Tu cargo o rol (opcional)<input value={context.role} onChange={e=>setContext(v=>({...v,role:e.target.value}))} placeholder="Ej. Fundadora, terapeuta, consultor"/></label>
+      </div>
+      {contextError && <p className="context-error">{contextError}</p>}
+      <div className="question-nav"><button className="button secondary" onClick={()=>setStep(-2)}><ArrowLeft size={16}/> Anterior</button><button className="button primary" onClick={()=>{if(!context.name.trim()||!context.email.trim()||!context.profession.trim()||!context.audience.trim()||!context.businessModel||!context.clientSituation){setContextError('Completa nombre, correo, profesión, a quién ayudas, modelo comercial y situación con clientes para continuar.');return} if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(context.email)){setContextError('Revisa el formato del correo electrónico.');return} setContextError('');setStep(0)}}}>Continuar a las 14 preguntas <ArrowRight size={16}/></button></div>
+      <p className="save-note">En esta prueba no se transmite ni almacena esta información. La conexión con GHL se implementará en una etapa posterior.</p>
     </section> : <section className="questionnaire">
       <div className="progress-meta"><span>PREGUNTA {step + 1} DE {questions.length}</span><span>{Math.round((answeredCount / questions.length) * 100)}% completado</span></div>
       <div className="progress-track"><div className="progress-fill" style={{ width: ((step + 1) / questions.length * 100) + '%' }}/></div>
