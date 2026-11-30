@@ -166,6 +166,16 @@ function App() {
           ? 'Tu actividad está en marcha, pero la forma actual de operar puede limitar su evolución y aumentar tu dependencia del tiempo.'
           : 'Hay una necesidad de infraestructura digital que debe responder a un proceso y objetivo comercial concretos.'
 
+  const impactIfUnchanged: Record<PillarId, string> = {
+    P1: 'Si esta base sigue sin definirse, puedes continuar invirtiendo esfuerzo en comunicación, herramientas o nuevas ideas sin que todas esas acciones conduzcan a una oferta fácil de comprender y contratar.',
+    P2: 'Si tu diferencial permanece poco visible, las personas que no te conocen pueden tener dificultades para reconocer por qué tu experiencia es relevante para su situación.',
+    P3: 'Si la comunicación continúa dependiendo de impulsos aislados, puede ser difícil sostener conversaciones con las personas adecuadas y conectar el contenido con tu propuesta.',
+    P4: 'Si la operación continúa dependiendo de tu intervención en casi todo, aumentar la demanda puede traducirse en más carga personal en lugar de una evolución sostenible.',
+    P5: 'Si los procesos digitales siguen desconectados, puedes mantener tareas manuales y fricciones que dificultan una experiencia ordenada para ti y para tus clientes.'
+  }
+  const declaredPriority = optionLabel('Q10', answers.Q10)
+  const priorityDiffers = !!answers.Q10 && ((answers.Q10 === 'p1' && primary !== 'P1') || (answers.Q10 === 'p2' && primary !== 'P2') || (answers.Q10 === 'p3' && primary !== 'P3') || (answers.Q10 === 'p4' && primary !== 'P4') || (answers.Q10 === 'p5' && primary !== 'P5'))
+
   const notFirst = primary === 'P1'
     ? 'No comenzar invirtiendo en más contenido, publicidad o automatizaciones antes de aclarar la oferta y el proceso comercial.'
     : primary === 'P2'
@@ -215,6 +225,17 @@ function App() {
           <p>{rationale[primary]}</p>
           <div className="recommendation-action"><Target size={17}/><span><strong>Primer foco de trabajo</strong>{firstAction[primary]}</span></div>
         </div>
+
+        <section className="analysis-section consequence-panel">
+          <div className="section-title"><AlertCircle size={18}/><div><span className="section-label">SI TODO SIGUE IGUAL</span><h2>El costo de no atender esta prioridad</h2></div></div>
+          <p className="core-problem-text">{impactIfUnchanged[primary]}</p>
+        </section>
+        {priorityDiffers && <section className="analysis-section priority-contrast">
+          <div className="section-title"><Eye size={18}/><div><span className="section-label">DESEO Y NECESIDAD</span><h2>Lo que quieres resolver y lo que conviene revisar primero</h2></div></div>
+          <p><strong>Tu prioridad declarada:</strong> {declaredPriority}</p>
+          <p><strong>Lo que muestran las demás respuestas:</strong> Antes de abordar esa prioridad, los datos apuntan a trabajar {pillarInfo[primary].name.toLowerCase()}.</p>
+          <p className="muted">No significa que tu prioridad esté equivocada. Puede ser una meta válida que necesita una base previa. Lo confirmaremos en la sesión de claridad.</p>
+        </section>}
 
         <section className="analysis-section psych-section">
           <div className="section-title"><Sparkles size={18}/><div><span className="section-label">LECTURA PSICOLÓGICA Y CONDUCTUAL</span><h2>Patrones que conviene observar</h2></div></div>
