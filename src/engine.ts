@@ -35,7 +35,7 @@ export function calculateResult(questions: Question[], answers: Answers): Assess
   const activeBusiness = ['time', 'consolidated'].includes(answers.Q1)
   const p4Eligible = activeBusiness && offerReady && payingClients
   const p3Eligible = ['defined', 'validated'].includes(answers.Q2)
-  const p5Intent = answers.Q10 === 'p5' || answers.Q11 === 'infrastructure' || answers.Q12 === 'systems' || answers.Q14 === 'ecosystem'
+  const p5Intent = answers.Q10 === 'p5' || answers.Q7 === 'tools' || answers.Q11 === 'infrastructure' || answers.Q12 === 'systems' || answers.Q13 === 'tools' || answers.Q13 === 'design' || answers.Q14 === 'ecosystem'
 
   if (answers.Q2 === 'validated' && ['none', 'transition'].includes(answers.Q4)) {
     notes.push('Hay una diferencia entre la oferta que describes como validada y la ausencia de clientes de pago recientes. Conviene confirmar si la validación ocurrió antes o si cambió tu actividad.')
@@ -72,7 +72,7 @@ export function calculateResult(questions: Question[], answers: Answers): Assess
   if (primary === 'P5' && !p4Eligible) secondary = null
   if (primary === 'P4' && !p5Intent) secondary = null
 
-  const diff = ranked.length > 1 ? ranked[0].score - ranked[1].score : 100
+  if (primary === 'P5') notes.push('Antes de confirmar el alcance, será necesario validar que la solución prediseñada responda a tu objetivo y revisar insumos, contenidos, accesos y disponibilidad de una subcuenta GHL o alternativa. Estos pendientes se pueden preparar; no son un bloqueo automático.')\n\n  const diff = ranked.length > 1 ? ranked[0].score - ranked[1].score : 100
   let confidence: AssessmentResult['confidence'] = 'alta'
   if (missingEssentials.length >= 2 || notes.some(n => n.includes('diferencia'))) confidence = 'baja'
   else if (missingEssentials.length === 1 || diff < 10 || notes.length > 0) confidence = 'media'
