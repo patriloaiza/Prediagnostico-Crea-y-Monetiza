@@ -97,3 +97,12 @@ footer{text-align:center;color:#888;font-size:10px;padding:20px 0 8px;border-top
 .result-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
 @media(max-width:600px){.shell{padding:18px 16px 14px}.topbar{padding-bottom:18px}.topbar strong{font-size:10px}.intro{padding:46px 0 34px}.intro h1{font-size:34px}.questionnaire{padding:28px 0}.option{padding:13px 11px;gap:10px}.option-copy strong{font-size:11px}.recommendation{padding:23px 20px}.analysis-section,.score-card,.closing{padding:18px 16px}.finding-grid{grid-template-columns:1fr}.section-heading{align-items:flex-start}.result-actions .button{flex:1}}
 @media print{body{background:#fff}.shell{max-width:100%;padding:0}.topbar,footer,.result-actions{display:none}.results{padding:0}.recommendation{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Reflective psychology layer: empathetic, non-clinical and action-oriented */
+.psych-section{border-top:3px solid var(--red)}
+.psych-pattern,.psych-reframe{font-size:12px;line-height:1.9;color:#4b4b4b;margin:0 0 14px}
+.psych-reframe{font-weight:600;color:#202020}
+.reflection-question{background:#111;color:#fff;border-left:4px solid var(--red);padding:17px 19px;margin-top:18px}
+.reflection-question strong{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:#ff777e}
+.reflection-question p{font-size:14px;line-height:1.7;font-weight:600;margin:7px 0 0;color:#fff}
+.psych-disclaimer{font-size:9px;line-height:1.6;color:#888;margin:14px 0 0}
