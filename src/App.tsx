@@ -71,6 +71,34 @@ function App() {
     P5: 'Confirmar que el objetivo y los procesos encajan con la solución prediseñada; después reunir textos, imágenes, datos y accesos necesarios.',
   }
 
+  const psychologicalInsight: Record<PillarId, { pattern: string; reframe: string; reflection: string }> = {
+    P1: {
+      pattern: 'Cuando hay muchas ideas, experiencia acumulada y dificultad para explicar con precisión qué se ofrece, puede aparecer una sensación de dispersión. A veces se intenta resolverla haciendo más cosas, cambiando el mensaje o bajando el precio, sin haber definido todavía una propuesta central.',
+      reframe: 'Esto no significa que te falte conocimiento o capacidad. Puede significar que todavía necesitas convertir lo que sabes en una oferta concreta que otras personas puedan comprender, valorar y contratar.',
+      reflection: '¿Qué cambiaría si dejaras de intentar ofrecerlo todo y eligieras una transformación principal que puedas explicar con seguridad?'
+    },
+    P2: {
+      pattern: 'Es posible tener una trayectoria sólida y, aun así, sentir que las personas que no te conocen no alcanzan a percibir lo que te diferencia. En ese escenario, la experiencia existe, pero no siempre se traduce en señales visibles de autoridad.',
+      reframe: 'No necesitas convertirte en alguien distinto ni exponerte de una manera que no te represente. Necesitas hacer comprensible el valor de tu recorrido y mostrar pruebas relevantes de tu criterio y experiencia.',
+      reflection: '¿Qué parte de tu experiencia das por obvia, pero una persona que todavía no te conoce necesitaría ver para confiar en tu trabajo?'
+    },
+    P3: {
+      pattern: 'Cuando sabes qué haces, pero comunicarlo de forma constante se vuelve difícil, el problema no siempre es falta de disciplina. Puede faltar una estructura que conecte tus ideas con las preguntas reales de tu audiencia y con la oferta que deseas dar a conocer.',
+      reframe: 'No necesitas publicar por publicar ni estar presente en todas las plataformas. Necesitas un sistema sostenible que convierta tu conocimiento en mensajes útiles y conectados con una intención.',
+      reflection: '¿Qué conversación importante con tus clientes podrías empezar a liderar si tu contenido tuviera una dirección clara?'
+    },
+    P4: {
+      pattern: 'Cuando una actividad profesional depende demasiado de tu presencia, es posible que el crecimiento se perciba al mismo tiempo como oportunidad y como amenaza de sobrecarga. Seguir haciendo más de lo mismo puede aumentar el esfuerzo sin resolver la dependencia.',
+      reframe: 'La siguiente etapa quizá no consista en trabajar más horas, sino en tomar decisiones sobre el modelo, las prioridades y la forma en que se organiza el valor que entregas.',
+      reflection: 'Si tu negocio creciera durante los próximos meses, ¿qué parte de la forma actual de trabajar dejaría de ser sostenible?'
+    },
+    P5: {
+      pattern: 'Cuando se siente que faltan herramientas, automatizaciones o plataformas, puede aparecer la tentación de sumar tecnología para recuperar el control. Pero una herramienta por sí sola no resuelve un proceso que todavía no está definido.',
+      reframe: 'La tecnología debe quitar fricción a un recorrido que ya tiene sentido. No necesitas más complejidad: necesitas una infraestructura coherente con el objetivo y con la experiencia que quieres ofrecer.',
+      reflection: '¿Qué proceso concreto te gustaría que funcionara con menos intervención manual y qué tendría que estar claro antes de automatizarlo?'
+    }
+  }
+
   const notFirst = primary === 'P1'
     ? 'No comenzar invirtiendo en más contenido, publicidad o automatizaciones antes de aclarar la oferta y el proceso comercial.'
     : primary === 'P2'
@@ -102,6 +130,14 @@ function App() {
           <p>{rationale[primary]}</p>
           <div className="recommendation-action"><Target size={17}/><span><strong>Primer foco de trabajo</strong>{firstAction[primary]}</span></div>
         </div>
+
+        <section className="analysis-section psych-section">
+          <div className="section-title"><Sparkles size={18}/><div><span className="section-label">UNA LECTURA MÁS HUMANA</span><h2>Lo que podría estar ocurriendo detrás del freno</h2></div></div>
+          <p className="psych-pattern">{psychologicalInsight[primary].pattern}</p>
+          <p className="psych-reframe">{psychologicalInsight[primary].reframe}</p>
+          <div className="reflection-question"><strong>Una pregunta para reflexionar</strong><p>{psychologicalInsight[primary].reflection}</p></div>
+          <p className="psych-disclaimer">Esta reflexión se basa en tus respuestas sobre tu situación profesional. No es una evaluación psicológica ni un diagnóstico clínico; es una invitación a mirar tus decisiones y barreras con mayor claridad.</p>
+        </section>
 
         <section className="analysis-section">
           <div className="section-title"><Eye size={18}/><div><span className="section-label">LO QUE OBSERVAMOS</span><h2>Hallazgos de tu situación</h2></div></div>
