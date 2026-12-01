@@ -42,6 +42,7 @@ export function assessConsultingFit(
   primary: PillarId | null,
   context: AssessmentContext,
   notes: AssessmentNote[] = [],
+  hasMissingEssentials = false,
 ): FitAssessment {
   const blockers: string[] = []
   const pending: string[] = []
@@ -68,6 +69,8 @@ export function assessConsultingFit(
     blockers.push('La actividad declarada pertenece a un ámbito excluido de las condiciones de trabajo de la consultoría.')
   }
 
+  if (!primary) pending.push('Completar el prediagnóstico para identificar una prioridad de trabajo.')
+  if (hasMissingEssentials) pending.push('Completar las respuestas esenciales sobre oferta, clientes, capacidad y procesos antes de confirmar el encaje.')
   if (!context.expertiseBase) pending.push('Confirmar que el proyecto se apoya en conocimiento o experiencia profesional.')
   else if (context.expertiseBase === 'developing') pending.push('Precisar la experiencia, el conocimiento y el problema profesional que se desea convertir en una oferta.')
 
@@ -87,9 +90,9 @@ export function assessConsultingFit(
   if (primary === 'P4' && notes.some(note => note.code === 'CONTEXT_CLIENTS_MISMATCH')) {
     pending.push('Aclarar la contradicción sobre la situación actual de clientes antes de confirmar la Jornada de Negocio Digital.')
   }
-  if (notes.some(note => note.severity === 'alta') && !pending.some(item => item.includes('contradicción'))) {
-    pending.push('Resolver las inconsistencias importantes detectadas en las respuestas antes de confirmar una propuesta.')
-  }
+  notes.filter(note => note.severity === 'alta' || note.severity === 'media').forEach(note => {
+    pending.push('Revisar en conversación: ' + note.message)
+  })
 
   return {
     status: blockers.length ? 'no_fit' : pending.length ? 'conditional' : 'clear',
@@ -147,7 +150,7 @@ export function calculateResult(
     return {
       scores, primary: null, secondary: null, confidence: 'baja',
       answeredWeight, totalWeight, missingEssentials, notes,
-      fit: assessConsultingFit(null, context, notes),
+      fit: assessConsultingFit(null, context, notes, missingEssentials.length > 0),
     }
   }
 
@@ -219,7 +222,7 @@ export function calculateResult(
       'Antes de confirmar el alcance, será necesario validar que la solución prediseñada responda a tu objetivo y revisar insumos, contenidos, accesos y disponibilidad de una subcuenta GHL o alternativa. Estos pendientes se pueden preparar; no son un bloqueo automático.')
   }
 
-  const fit = assessConsultingFit(primary, context, notes)
+  const fit = assessConsultingFit(primary, context, notes, missingEssentials.length > 0)
   const diff = ranked.length > 1 ? ranked[0].score - ranked[1].score : 100
   let confidence: AssessmentResult['confidence'] = 'alta'
   if (missingEssentials.length >= 2 || notes.some(note => note.severity === 'alta')) confidence = 'baja'
