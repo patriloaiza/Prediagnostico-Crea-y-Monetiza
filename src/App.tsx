@@ -292,15 +292,19 @@ function App() {
         </section>
 
         <section className={'fit-panel fit-' + result.fit.status}>
-          <span className="section-label">ENCAJE CON LA CONSULTORÍA CREA Y MONETIZA</span>
-          <h2>{result.fit.status === 'clear' ? 'Encaje claro' : result.fit.status === 'conditional' ? 'Encaje condicionado: falta validar algunos puntos' : 'No encaja con las condiciones actuales de la consultoría'}</h2>
-          <p>{result.fit.status === 'clear'
-            ? 'Tus respuestas muestran compatibilidad con el tipo de consultoría, la forma de trabajo y los límites del servicio. La sesión individual permitirá confirmar el alcance concreto.'
-            : result.fit.status === 'conditional'
-              ? 'Hay una posible correspondencia, pero todavía no debemos confirmar una propuesta ni dar por hecho que el servicio es adecuado.'
-              : 'Una o más condiciones que has declarado están fuera del alcance o de las reglas de trabajo de esta consultoría. Por eso no se recomienda avanzar a una propuesta comercial.'}</p>
-          {result.fit.blockers.length > 0 && <div className="fit-reasons"><strong>Condiciones incompatibles detectadas</strong><ul>{result.fit.blockers.map(item => <li key={item}>{item}</li>)}</ul></div>}
-          {result.fit.pending.length > 0 && <div className="fit-reasons"><strong>Aspectos que debemos confirmar</strong><ul>{result.fit.pending.map(item => <li key={item}>{item}</li>)}</ul></div>}
+          <span className="section-label">LECTURA PRELIMINAR DE ENCAJE</span>
+          <h2>{result.fit.status === 'clear' ? 'No aparecen alertas importantes en tus respuestas' : 'Hay aspectos que conviene aclarar en la sesión'}</h2>
+          <p>El prediagnóstico identifica la necesidad que parece más importante trabajar; no te descarta ni decide por sí solo si podemos trabajar juntos. Las siguientes señales son temas para conversar y confirmar contigo.</p>
+          {result.fit.alerts.length > 0 && <div className="fit-alert-list">
+            <strong>Alertas para Patricia antes de la reunión</strong>
+            {result.fit.alerts.map(alert => <article className={'fit-alert fit-alert-' + alert.level} key={alert.code}>
+              <div className="fit-alert-heading"><span>{alert.level === 'red' ? 'ALERTA ROJA' : alert.level === 'amber' ? 'ALERTA PARA ACLARAR' : 'OBSERVACIÓN'}</span><strong>{alert.title}</strong></div>
+              <p>{alert.detail}</p>
+              <p className="fit-meeting-question"><strong>Pregunta para la reunión:</strong> {alert.meetingQuestion}</p>
+            </article>)}
+          </div>}
+          {result.fit.pending.length > 0 && <div className="fit-reasons"><strong>También conviene confirmar</strong><ul>{result.fit.pending.map(item => <li key={item}>{item}</li>)}</ul></div>}
+          <p className="fit-note">Una alerta roja no significa rechazo automático. Te señala un posible conflicto que debes verificar: puede ser un malentendido, una expectativa que se puede ajustar o una incompatibilidad real.</p>
         </section>
 
         <section className="analysis-section core-problem">
@@ -310,7 +314,7 @@ function App() {
         </section>
 
         <div className="recommendation">
-          <div className="recommendation-label">{result.fit.status === 'no_fit' ? 'MAYOR AFINIDAD DETECTADA · NO ES UNA PROPUESTA' : result.fit.status === 'conditional' ? 'PRIORIDAD PRELIMINAR · SUJETA A VALIDACIÓN' : 'PRIORIDAD RECOMENDADA'}</div>
+          <div className="recommendation-label">{result.fit.status === 'review' ? 'PILAR CON MAYOR AFINIDAD · VALIDAR EN SESIÓN' : 'PRIORIDAD DE TRABAJO SUGERIDA'}</div>
           <div className="pillar-number">{primary}</div>
           <h2>{pillarInfo[primary].name}</h2>
           <p>{rationale[primary]}</p>
@@ -379,15 +383,15 @@ function App() {
 
         <section className="clarity-cta">
           <span className="section-label">TU SIGUIENTE PASO</span>
-          <h2>{result.fit.status === 'no_fit' ? 'Esta consultoría no es la solución adecuada para lo que estás buscando.' : 'No tienes que resolverlo todo por tu cuenta.'}</h2>
-          {result.fit.status === 'no_fit'
-            ? <p>Con la información declarada no recomendamos agendar una sesión comercial ni preparar una propuesta. La lectura del pilar se conserva únicamente como referencia de la necesidad que parece tener mayor afinidad con tus respuestas.</p>
-            : <><p>{result.fit.status === 'conditional'
-              ? 'La sesión de claridad servirá para revisar los puntos pendientes y comprobar si existe un alcance que podamos atender. No implica aceptar el proyecto.'
-              : 'En una sesión de claridad revisaremos el alcance concreto, confirmaremos la prioridad y definiremos si corresponde avanzar a un diagnóstico individual.'}</p>
-              <ul><li>Comprenderemos el principal obstáculo que necesitas resolver.</li><li>Revisaremos si la recomendación corresponde a tu realidad y a las condiciones del servicio.</li><li>Definiremos si existe un siguiente paso adecuado, sin compromiso de contratación.</li></ul>
-              {bookingUrl ? <a className="button primary booking-button" href={bookingUrl} target="_blank" rel="noreferrer">SOLICITAR SESIÓN DE CLARIDAD <ArrowRight size={17}/></a> : <div className="booking-pending">El enlace de agenda se habilitará cuando conectemos tu calendario. En esta versión de prueba no se realizan reservas.</div>}
-              <p className="cta-reassurance">Conversación de orientación, sin compromiso de contratación.</p></>}
+          <h2>Conversemos para comprender tu situación y encontrar la solución adecuada.</h2>
+          <p>El resultado es una primera hipótesis, no una decisión de aceptación o rechazo. En la sesión de claridad revisaremos el pilar sugerido, escucharemos tu expectativa y aclararemos las alertas para distinguir un malentendido de una incompatibilidad real.</p>
+          <ul>
+            <li>Confirmaremos qué necesitas resolver, más allá de lo que inicialmente crees necesitar.</li>
+            <li>Te explicaré qué metodología o pilar podría ayudarte y por qué.</li>
+            <li>Revisaremos responsabilidades, inversión, alcance y condiciones de trabajo.</li>
+          </ul>
+          {bookingUrl ? <a className="button primary booking-button" href={bookingUrl} target="_blank" rel="noreferrer">AGENDAR MI SESIÓN DE CLARIDAD <ArrowRight size={17}/></a> : <div className="booking-pending">El enlace de agenda se habilitará cuando conectemos tu calendario. En esta versión de prueba todavía no se realizan reservas.</div>}
+          <p className="cta-reassurance">La sesión es una conversación de orientación. No implica obligación de contratar ni aceptación automática del proyecto.</p>
         </section>
         <section className="closing">
           <h2>Una primera lectura para tomar mejores decisiones.</h2>
