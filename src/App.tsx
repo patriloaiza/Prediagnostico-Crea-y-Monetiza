@@ -283,7 +283,7 @@ function App() {
 
         {result.notes.length > 0 && <section className="analysis-section caution">
           <div className="section-title"><AlertCircle size={18}/><div><span className="section-label">PUNTOS POR CONFIRMAR</span><h2>Aspectos que requieren conversación</h2></div></div>
-          {result.notes.map(note => <p className={'note note-' + note.severity} key={note.code}><strong>{note.code.replaceAll('_', ' ')}</strong>{note.message}</p>)}
+          {result.notes.map(note => <p className={'note note-' + note.severity} key={note.code}><strong>{note.code.replace(/_/g, ' ')}</strong>{note.message}</p>)}
         </section>}
 
         <section className="analysis-section">
