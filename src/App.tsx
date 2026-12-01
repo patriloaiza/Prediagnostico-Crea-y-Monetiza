@@ -7,6 +7,20 @@ import type { Answers, PillarId } from './types'
 const optionLabel = (questionId: string, answerId: string) =>
   questions.find(q => q.id === questionId)?.options.find(o => o.id === answerId)?.label ?? ''
 
+const contextLabels: Record<string, string> = {
+  services: 'Servicios individuales o consultoría',
+  programs: 'Programas, talleres o cursos',
+  digital_products: 'Productos o recursos digitales',
+  combined: 'Combinación de servicios y productos',
+  none: 'Aún no comercializo una oferta',
+  other: 'Otro modelo',
+  occasional: 'Clientes esporádicos o irregulares',
+  recurring: 'Clientes de manera recurrente',
+  demand_limited: 'Tengo demanda, pero mi capacidad es limitada',
+  transition: 'Estoy en transición o redefiniendo mi actividad',
+}
+const contextLabel = (value: string) => contextLabels[value] ?? value
+
 function App() {
   const [answers, setAnswers] = useState<Answers>({})
   const [step, setStep] = useState(-2)
@@ -34,9 +48,11 @@ function App() {
   }
 
   const hasRecentClients = ['few', 'some', 'many'].includes(answers.Q4 ?? '')
-  const profile = answers.Q1 === 'consolidated' && hasRecentClients
+  const hasContextClientMismatch = result.notes.some(note => note.code === 'CONTEXT_CLIENTS_MISMATCH')
+  const confirmedPayingClients = hasRecentClients && !hasContextClientMismatch
+  const profile = answers.Q1 === 'consolidated' && confirmedPayingClients
     ? 'Profesional con actividad consolidada en etapa de evolución'
-    : answers.Q1 === 'time' && hasRecentClients
+    : answers.Q1 === 'time' && confirmedPayingClients
       ? 'Profesional con actividad comercial cuya entrega depende en gran medida de su tiempo'
       : answers.Q1 === 'transition'
         ? 'Profesional en transición o exploración de una nueva dirección'
@@ -208,8 +224,8 @@ function App() {
           <div className="context-summary-grid">
             <div><strong>Profesión</strong><p>{context.profession}</p></div>
             <div><strong>A quién ayudas</strong><p>{context.audience}</p></div>
-            <div><strong>Modelo comercial</strong><p>{context.businessModel}</p></div>
-            <div><strong>Situación con clientes</strong><p>{context.clientSituation}</p></div>
+            {context.businessModel && <div><strong>Modelo comercial</strong><p>{contextLabel(context.businessModel)}</p></div>}
+            <div><strong>Situación con clientes</strong><p>{contextLabel(context.clientSituation)}</p></div>
             {context.brand && <div><strong>Marca / empresa</strong><p>{context.brand}</p></div>}
             {context.role && <div><strong>Rol</strong><p>{context.role}</p></div>}
           </div>
@@ -267,7 +283,7 @@ function App() {
 
         {result.notes.length > 0 && <section className="analysis-section caution">
           <div className="section-title"><AlertCircle size={18}/><div><span className="section-label">PUNTOS POR CONFIRMAR</span><h2>Aspectos que requieren conversación</h2></div></div>
-          {result.notes.map(note => <p className={'note note-' + note.severity} key={note.code}>{note.message}</p>)}
+          {result.notes.map(note => <p className={'note note-' + note.severity} key={note.code}><strong>{note.code.replaceAll('_', ' ')}</strong>{note.message}</p>)}
         </section>}
 
         <section className="analysis-section">
