@@ -37,12 +37,12 @@ const cases: AnecdoteCase[] = [
     },
     answers: {
       Q1: 'consolidated', Q2: 'defined', Q3: 'secure', Q4: 'some',
-      Q5: 'private', Q6: 'no_leads', Q7: 'tools', Q8: 'assets',
-      Q9: 'organized', Q10: 'p5', Q11: 'infrastructure', Q12: 'systems',
-      Q13: 'design', Q14: 'ecosystem',
+      Q5: 'private', Q6: 'no_leads', Q7: 'ready', Q8: 'assets',
+      Q9: 'organized', Q10: 'p3', Q11: 'communication', Q12: 'consistency',
+      Q13: 'social', Q14: 'content',
     },
     expectedFit: 'no_fit',
-    expectedPrimary: 'P5',
+    expectedPrimary: 'P3',
   },
   {
     id: 'products-ai-refusal',
