@@ -145,3 +145,12 @@ footer{text-align:center;color:#888;font-size:10px;padding:20px 0 8px;border-top
 .priority-contrast{background:#fffafa;border-color:#f0d4d5}
 .priority-contrast p{font-size:11px;line-height:1.75;color:#555;margin:8px 0}
 .priority-contrast p strong{color:#222}
+
+
+/* Phase 1: transparent comparison and structured diagnostic notes */
+.score-name span small{display:block;margin-top:4px;color:#888;font-size:9px;font-weight:500;letter-spacing:.1px}
+.note{display:block}
+.note strong{display:block;color:#222;font-size:9px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:5px}
+.note-alta{border-left:3px solid var(--red);background:#fff3f3}
+.note-media{border-left:3px solid #ba7b20;background:#fffaf1}
+.note-informativa{border-left:3px solid #aaa;background:#fafafa}
