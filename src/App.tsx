@@ -176,7 +176,7 @@ function App() {
     P4: 'Si la operación continúa dependiendo de tu intervención en casi todo, aumentar la demanda puede traducirse en más carga personal en lugar de una evolución sostenible.',
     P5: 'Si los procesos digitales siguen desconectados, puedes mantener tareas manuales y fricciones que dificultan una experiencia ordenada para ti y para tus clientes.'
   }
-  const declaredPriority = optionLabel('Q10', answers.Q10)
+  const declaredPriority = answers.Q10 ? optionLabel('Q10', answers.Q10) : ''
   const priorityDiffers = !!answers.Q10 && ((answers.Q10 === 'p1' && primary !== 'P1') || (answers.Q10 === 'p2' && primary !== 'P2') || (answers.Q10 === 'p3' && primary !== 'P3') || (answers.Q10 === 'p4' && primary !== 'P4') || (answers.Q10 === 'p5' && primary !== 'P5'))
 
   const notFirst = primary === 'P1'
