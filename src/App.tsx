@@ -50,7 +50,9 @@ function App() {
   const hasRecentClients = ['few', 'some', 'many'].includes(answers.Q4 ?? '')
   const hasContextClientMismatch = result.notes.some(note => note.code === 'CONTEXT_CLIENTS_MISMATCH')
   const confirmedPayingClients = hasRecentClients && !hasContextClientMismatch
-  const profile = answers.Q1 === 'consolidated' && confirmedPayingClients
+  const profile = hasContextClientMismatch
+    ? 'Situación comercial por confirmar antes de definir tu etapa actual'
+    : answers.Q1 === 'consolidated' && confirmedPayingClients
     ? 'Profesional con actividad consolidada en etapa de evolución'
     : answers.Q1 === 'time' && confirmedPayingClients
       ? 'Profesional con actividad comercial cuya entrega depende en gran medida de su tiempo'
