@@ -54,3 +54,12 @@ La validación automatizada ejecuta las pruebas unitarias y la compilación Type
 - Incorporar captura de datos y consentimiento solo cuando se defina finalidad, política y proveedor.
 - Diseñar integración GHL modular, con prevención de envíos duplicados.
 - Pruebas funcionales, accesibilidad y revisión responsive.
+
+
+## Calificación de encaje con la consultoría
+Además de identificar el pilar con mayor afinidad, el motor califica el encaje comercial del prospecto de manera independiente:
+- **Encaje claro:** la base del proyecto, la modalidad de trabajo, el pago por proyecto, las expectativas y el ámbito de actividad son compatibles. La sesión de claridad confirma el alcance específico.
+- **Encaje condicionado:** faltan datos, hay contradicciones, el proyecto está en definición o se debe confirmar el alcance de Pilar 5, sus activos y accesos.
+- **No encaja:** el prospecto declara que busca formación/cursos, ejecución integral fuera del Pilar 5, tareas operativas indefinidas, pago exclusivamente por comisiones, garantías de resultados o trabaja en ámbitos excluidos.
+
+Pilar 4 requiere actividad comercial estable (al menos 3 clientes pagadores en los últimos seis meses según las categorías del formulario), oferta definida o validada y una señal de decisión estratégica pendiente. Pilar 5 se conserva como encaje condicionado hasta validar que el requerimiento coincide con el ecosistema prediseñado y que están disponibles insumos y accesos.
