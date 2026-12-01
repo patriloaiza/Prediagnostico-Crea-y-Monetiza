@@ -9,7 +9,7 @@ type AnecdoteCase = {
   assumptions: string[]
   context: AssessmentContext
   answers: Answers
-  expectedFit: 'no_fit' | 'conditional' | 'clear'
+  expectedFit: 'review' | 'clear'
   expectedPrimary: PillarId
 }
 
@@ -41,7 +41,7 @@ const cases: AnecdoteCase[] = [
       Q9: 'organized', Q10: 'p3', Q11: 'communication', Q12: 'consistency',
       Q13: 'social', Q14: 'content',
     },
-    expectedFit: 'no_fit',
+    expectedFit: 'review',
     expectedPrimary: 'P3',
   },
   {
@@ -71,7 +71,7 @@ const cases: AnecdoteCase[] = [
       Q9: 'transferable', Q10: 'p5', Q11: 'infrastructure', Q12: 'systems',
       Q13: 'tools', Q14: 'ecosystem',
     },
-    expectedFit: 'no_fit',
+    expectedFit: 'review',
     expectedPrimary: 'P5',
   },
   {
@@ -101,7 +101,7 @@ const cases: AnecdoteCase[] = [
       Q9: 'tacit', Q10: 'p2', Q11: 'authority', Q12: 'visibility',
       Q13: 'social', Q14: 'brand',
     },
-    expectedFit: 'no_fit',
+    expectedFit: 'review',
     expectedPrimary: 'P1',
   },
 ]
@@ -112,22 +112,23 @@ describe('simulaciones basadas en las tres anécdotas aportadas por Patricia', (
     expect(result.answeredWeight).toBe(100)
     expect(result.primary).toBe(expectedPrimary)
     expect(result.fit.status).toBe(expectedFit)
+    expect(result.fit.alerts.every(alert => alert.meetingQuestion.length > 0)).toBe(true)
 
     if (context.paymentModel === 'commission_only') {
-      expect(result.fit.blockers.some(item => item.includes('comisión'))).toBe(true)
+      expect(result.fit.alerts.some(item => item.code === 'COMMISSION_ONLY_PROPOSAL')).toBe(true)
     }
     if (context.aiReadiness === 'refuses') {
-      expect(result.fit.blockers.some(item => item.includes('IA'))).toBe(true)
+      expect(result.fit.alerts.some(item => item.code === 'AI_RESISTANCE')).toBe(true)
     }
     if (context.implementationCommitment === 'unwilling') {
-      expect(result.fit.blockers.some(item => item.includes('comprometerse'))).toBe(true)
+      expect(result.fit.alerts.some(item => item.code === 'IMPLEMENTATION_COMMITMENT')).toBe(true)
     }
     if (context.visibilityPreference === 'alternatives_only') {
-      expect(result.fit.blockers.some(item => item.includes('cámara'))).toBe(false)
-      expect(result.fit.pending.some(item => item.includes('formatos alternativos'))).toBe(true)
+      expect(result.fit.alerts.some(item => item.code === 'CAMERA_NOT_REQUIRED')).toBe(false)
+      expect(result.fit.alerts.some(item => item.code === 'CAMERA_NOT_REQUIRED' && item.level === 'info')).toBe(true)
     }
     if (context.budgetReadiness === 'no_budget' || context.budgetReadiness === 'limited') {
-      expect(result.fit.pending.some(item => item.includes('presupuesto'))).toBe(true)
+      expect(result.fit.alerts.some(item => item.code === 'LIMITED_BUDGET' || item.code === 'NO_CURRENT_BUDGET')).toBe(true)
     }
   })
 })
