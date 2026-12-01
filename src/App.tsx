@@ -33,6 +33,17 @@ const contextLabels: Record<string, string> = {
   guaranteed_results: 'Necesito garantías de ventas, ingresos, seguidores o viralidad',
   compatible: 'No; mi actividad no pertenece a esos ámbitos',
   restricted: 'Sí; mi actividad está relacionada con alguno de esos ámbitos',
+  open: 'Tengo disposición para explorar el uso de IA',
+  cautious: 'Me genera dudas o temor, pero podría explorarla gradualmente',
+  refuses: 'No deseo utilizar IA en mi proceso',
+  ready: 'Estoy dispuesto/a a tomar decisiones, entregar insumos y ejecutar tareas',
+  limited: 'Tengo disposición, pero mi tiempo o capacidad son limitados',
+  unwilling: 'No puedo comprometerme con las tareas ni con la ejecución',
+  allocated: 'Tengo presupuesto para contratar un proyecto',
+  no_budget: 'Actualmente no cuento con presupuesto para invertir',
+  on_camera: 'Estoy dispuesto/a a aparecer en cámara',
+  alternatives_only: 'Prefiero formatos en los que no tenga que aparecer en cámara',
+  no_public_visibility: 'No deseo hacer visible públicamente mi marca o experiencia',
 }
 const contextLabel = (value?: string) => value ? contextLabels[value] ?? value : 'No especificado'
 
@@ -47,6 +58,10 @@ function App() {
     paymentModel: '' as AssessmentContext['paymentModel'] | '',
     outcomeExpectation: '' as AssessmentContext['outcomeExpectation'] | '',
     sectorFit: '' as AssessmentContext['sectorFit'] | '',
+    aiReadiness: '',
+    implementationCommitment: '',
+    budgetReadiness: '',
+    visibilityPreference: '',
   })
   const [contextError, setContextError] = useState('')
   const bookingUrl = (import.meta as any).env?.VITE_BOOKING_URL ?? ''
@@ -58,7 +73,11 @@ function App() {
     paymentModel: context.paymentModel,
     outcomeExpectation: context.outcomeExpectation,
     sectorFit: context.sectorFit,
-  }), [answers, context.businessModel, context.clientSituation, context.expertiseBase, context.serviceExpectation, context.paymentModel, context.outcomeExpectation, context.sectorFit])
+    aiReadiness: context.aiReadiness,
+    implementationCommitment: context.implementationCommitment,
+    budgetReadiness: context.budgetReadiness,
+    visibilityPreference: context.visibilityPreference,
+  }), [answers, context.businessModel, context.clientSituation, context.expertiseBase, context.serviceExpectation, context.paymentModel, context.outcomeExpectation, context.sectorFit, context.aiReadiness, context.implementationCommitment, context.budgetReadiness, context.visibilityPreference])
   const answeredCount = Object.keys(answers).length
   const current = questions[step]
   const selected = current ? answers[current.id] : undefined
@@ -263,6 +282,10 @@ function App() {
             <div><strong>Modalidad de pago</strong><p>{contextLabel(context.paymentModel)}</p></div>
             <div><strong>Expectativas de resultados</strong><p>{contextLabel(context.outcomeExpectation)}</p></div>
             <div><strong>Ámbito de actividad</strong><p>{contextLabel(context.sectorFit)}</p></div>
+            <div><strong>Disposición frente a IA</strong><p>{contextLabel(context.aiReadiness)}</p></div>
+            <div><strong>Compromiso de ejecución</strong><p>{contextLabel(context.implementationCommitment)}</p></div>
+            <div><strong>Disponibilidad de inversión</strong><p>{contextLabel(context.budgetReadiness)}</p></div>
+            <div><strong>Preferencia de visibilidad</strong><p>{contextLabel(context.visibilityPreference)}</p></div>
             {context.brand && <div><strong>Marca / empresa</strong><p>{context.brand}</p></div>}
             {context.role && <div><strong>Rol</strong><p>{context.role}</p></div>}
           </div>
@@ -404,11 +427,15 @@ function App() {
         <label>¿Cómo estás considerando pagar el proyecto?<select value={context.paymentModel} onChange={e=>setContext(v=>({...v,paymentModel:e.target.value}))}><option value="">Selecciona una opción</option><option value="project_fee">Estoy dispuesto/a a contratar un proyecto con alcance y honorarios definidos</option><option value="commission_only">Busco pagar exclusivamente con comisiones o según resultados</option><option value="unsure">Todavía no lo he definido</option></select></label>
         <label>¿Qué esperas de los resultados de la consultoría?<select value={context.outcomeExpectation} onChange={e=>setContext(v=>({...v,outcomeExpectation:e.target.value}))}><option value="">Selecciona una opción</option><option value="realistic">Busco estrategia y orientación, sin garantías de resultados comerciales</option><option value="guaranteed_results">Necesito garantías de ventas, ingresos, seguidores o viralidad</option><option value="unsure">Necesito conversar para aclarar mis expectativas</option></select></label>
         <label>¿Tu actividad está relacionada con alguno de estos ámbitos excluidos?<small>Por ejemplo: brujería o ciencias ocultas, prácticas para dañar a terceros, apuestas o juegos de azar, alcohol o contenido sexual/pornográfico.</small><select value={context.sectorFit} onChange={e=>setContext(v=>({...v,sectorFit:e.target.value}))}><option value="">Selecciona una opción</option><option value="compatible">No, mi actividad no pertenece a esos ámbitos</option><option value="restricted">Sí, está relacionada con alguno de esos ámbitos</option><option value="unsure">No estoy seguro/a</option></select></label>
+        <label>¿Qué disposición tienes frente al uso de inteligencia artificial?<small>La IA se utiliza como herramienta de apoyo para organizar, potenciar y convertir tu conocimiento en activos y procesos. No reemplaza tu criterio profesional.</small><select value={context.aiReadiness} onChange={e=>setContext(v=>({...v,aiReadiness:e.target.value}))}><option value="">Selecciona una opción</option><option value="open">Estoy dispuesto/a a explorar su uso</option><option value="cautious">Me genera dudas o temor, pero podría explorarla gradualmente</option><option value="refuses">No deseo utilizar IA en mi proceso</option><option value="unsure">Necesito comprender primero cómo se utilizaría</option></select></label>
+        <label>¿Qué compromiso puedes asumir durante el proyecto?<small>La consultoría estratégica se trabaja en conjunto y la implementación queda a cargo tuyo o de tu equipo, salvo el alcance prediseñado del Pilar 5.</small><select value={context.implementationCommitment} onChange={e=>setContext(v=>({...v,implementationCommitment:e.target.value}))}><option value="">Selecciona una opción</option><option value="ready">Puedo tomar decisiones, entregar insumos y ejecutar las tareas acordadas</option><option value="limited">Tengo disposición, pero mi tiempo o capacidad son limitados</option><option value="unwilling">No puedo comprometerme con las tareas ni con la ejecución</option><option value="unsure">Necesito conocer el alcance para saberlo</option></select></label>
+        <label>¿Cómo está tu disponibilidad de inversión para un proyecto?<select value={context.budgetReadiness} onChange={e=>setContext(v=>({...v,budgetReadiness:e.target.value}))}><option value="">Selecciona una opción</option><option value="allocated">Tengo presupuesto para contratar un proyecto</option><option value="limited">Tengo un presupuesto limitado y necesitaría revisar el alcance</option><option value="no_budget">Actualmente no cuento con presupuesto para invertir</option><option value="unsure">Todavía no he definido mi presupuesto</option></select></label>
+        <label>¿Cómo te sientes frente a la visibilidad de tu marca?<small>No es obligatorio aparecer en cámara. También se pueden explorar formatos escritos, audio, presentaciones u otros recursos.</small><select value={context.visibilityPreference} onChange={e=>setContext(v=>({...v,visibilityPreference:e.target.value}))}><option value="">Selecciona una opción</option><option value="on_camera">Estoy dispuesto/a a aparecer en cámara</option><option value="alternatives_only">Prefiero formatos en los que no tenga que aparecer en cámara</option><option value="no_public_visibility">No deseo hacer visible públicamente mi marca o experiencia</option><option value="unsure">Todavía no lo tengo claro</option></select></label>
         <label>Nombre de tu marca o empresa (opcional)<input value={context.brand} onChange={e=>setContext(v=>({...v,brand:e.target.value}))} placeholder="Nombre comercial"/></label>
         <label>Tu cargo o rol (opcional)<input value={context.role} onChange={e=>setContext(v=>({...v,role:e.target.value}))} placeholder="Ej. Fundadora, terapeuta, consultor"/></label>
       </div>
       {contextError && <p className="context-error">{contextError}</p>}
-      <div className="question-nav"><button className="button secondary" onClick={()=>setStep(-2)}><ArrowLeft size={16}/> Anterior</button><button className="button primary" onClick={()=>{if(!context.name.trim()||!context.profession.trim()||!context.audience.trim()||!context.clientSituation||!context.expertiseBase||!context.serviceExpectation||!context.paymentModel||!context.outcomeExpectation||!context.sectorFit){setContextError('Completa los datos de contexto y encaje para continuar.');return} setContextError('');setStep(0)}}>Continuar a las 14 preguntas <ArrowRight size={16}/></button></div>
+      <div className="question-nav"><button className="button secondary" onClick={()=>setStep(-2)}><ArrowLeft size={16}/> Anterior</button><button className="button primary" onClick={()=>{if(!context.name.trim()||!context.profession.trim()||!context.audience.trim()||!context.clientSituation||!context.expertiseBase||!context.serviceExpectation||!context.paymentModel||!context.outcomeExpectation||!context.sectorFit||!context.aiReadiness||!context.implementationCommitment||!context.budgetReadiness||!context.visibilityPreference){setContextError('Completa los datos de contexto y encaje para continuar.');return} setContextError('');setStep(0)}}>Continuar a las 14 preguntas <ArrowRight size={16}/></button></div>
       <p className="save-note">En esta prueba tus respuestas se procesan en esta sesión del navegador. No se envían a GHL ni se guardan en un servidor. No necesitamos tu correo electrónico para mostrarte el resultado.</p>
     </section> : <section className="questionnaire">
       <div className="progress-meta"><span>PREGUNTA {step + 1} DE {questions.length}</span><span>{Math.round((answeredCount / questions.length) * 100)}% completado</span></div>
