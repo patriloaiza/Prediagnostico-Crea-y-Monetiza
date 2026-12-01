@@ -56,19 +56,22 @@ La validación automatizada ejecuta las pruebas unitarias y la compilación Type
 - Pruebas funcionales, accesibilidad y revisión responsive.
 
 
-## Calificación de encaje con la consultoría
-Además de identificar el pilar con mayor afinidad, el motor califica el encaje comercial del prospecto de manera independiente:
-- **Encaje claro:** la base del proyecto, la modalidad de trabajo, el pago por proyecto, las expectativas y el ámbito de actividad son compatibles. La sesión de claridad confirma el alcance específico.
-- **Encaje condicionado:** faltan datos, hay contradicciones, el proyecto está en definición o se debe confirmar el alcance de Pilar 5, sus activos y accesos.
-- **No encaja:** el prospecto declara que busca formación/cursos, ejecución integral fuera del Pilar 5, tareas operativas indefinidas, pago exclusivamente por comisiones, garantías de resultados o trabaja en ámbitos excluidos.
+## Alertas de encaje para la sesión de claridad
+El prediagnóstico **no descarta automáticamente a un prospecto** por expresar una expectativa incompatible con las condiciones habituales de trabajo. Su función es identificar la necesidad de fondo, recomendar el pilar con mayor afinidad y preparar una conversación para aclarar las señales.
 
-Pilar 4 requiere actividad comercial estable (al menos 3 clientes pagadores en los últimos seis meses según las categorías del formulario), oferta definida o validada y una señal de decisión estratégica pendiente. Pilar 5 se conserva como encaje condicionado hasta validar que el requerimiento coincide con el ecosistema prediseñado y que están disponibles insumos y accesos.
+La clasificación es:
+- **Sin alertas importantes:** las respuestas no muestran señales relevantes que requieran aclaración previa.
+- **Requiere revisión en sesión:** existen alertas rojas o amarillas, datos incompletos o contradicciones. El prospecto conserva la invitación a agendar; Patricia confirma si se trata de un malentendido, una expectativa ajustable o una incompatibilidad real.
+
+Cada alerta incluye una explicación y una pregunta sugerida para la reunión. Las alertas rojas no bloquean la agenda ni sustituyen el criterio de Patricia.
+
+Pilar 4 requiere actividad comercial estable (al menos 3 clientes pagadores en los últimos seis meses según las categorías del formulario), oferta definida o validada y una señal de decisión estratégica pendiente. Pilar 5 genera una alerta de validación para confirmar que el requerimiento coincide con el ecosistema prediseñado y que están disponibles los insumos y accesos.
 
 
 ## Validación de preparación frente a IA y ejecución
 El formulario de contexto también pregunta:
-- Disposición a explorar IA: apertura, cautela, rechazo o duda. El rechazo explícito se considera incompatible con la metodología actual; la cautela se trata como una condición para conversar y adaptar el proceso.
-- Compromiso de ejecución: la consultoría estratégica requiere decisiones, entrega de insumos y ejecución por parte del cliente o su equipo. La negativa explícita a asumir esas tareas se considera no encaje.
+- Disposición a explorar IA: apertura, cautela, rechazo o duda. El rechazo explícito genera una alerta roja para confirmar en sesión si es una negativa definitiva o un temor que puede abordarse gradualmente.
+- Compromiso de ejecución: la consultoría estratégica requiere decisiones, entrega de insumos y ejecución por parte del cliente o su equipo. La negativa explícita a asumir esas tareas genera una alerta roja para aclarar responsabilidades, expectativas y disponibilidad.
 - Disponibilidad de inversión: no tener presupuesto se registra como pendiente para no avanzar a propuesta; por sí solo no es un juicio sobre la persona.
 - Preferencia de visibilidad: no querer aparecer en cámara no excluye. Se pueden explorar formatos escritos, audio y otros medios. No querer visibilidad pública sí requiere revisar la compatibilidad con el objetivo de marca.
 
@@ -76,6 +79,6 @@ El formulario de contexto también pregunta:
 Se incorporaron tres simulaciones con supuestos explícitos:
 1. Fundación que organiza maratones de meditación y propone remunerar campañas exclusivamente con comisiones.
 2. Profesional con productos existentes que rechaza utilizar IA para modernizarlos.
-3. Profesional que desea marca y productos digitales, pero no puede comprometerse con ejecución ni inversión en el momento actual; prefiere no aparecer en cámara.
+3. Profesional que desea marca y productos digitales, pero expresa baja disposición a comprometerse y presupuesto limitado; prefiere no aparecer en cámara, lo que activa una observación informativa sobre formatos alternativos.
 
 Las simulaciones sirven para comprobar las reglas del motor, no para afirmar hechos no conocidos sobre personas reales. Los datos de clientes, ventas o madurez que no estaban en las anécdotas se señalan como supuestos dentro de los casos.
