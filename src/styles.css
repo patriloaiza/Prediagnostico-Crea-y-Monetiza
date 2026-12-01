@@ -154,3 +154,18 @@ footer{text-align:center;color:#888;font-size:10px;padding:20px 0 8px;border-top
 .note-alta{border-left:3px solid var(--red);background:#fff3f3}
 .note-media{border-left:3px solid #ba7b20;background:#fffaf1}
 .note-informativa{border-left:3px solid #aaa;background:#fafafa}
+
+
+/* Calificación de encaje comercial, independiente de la afinidad por pilar. */
+.fit-panel{border:1px solid var(--line);border-left:4px solid #777;background:#fff;padding:22px 24px;margin:24px 0}
+.fit-panel h2{font-size:20px;line-height:1.3;margin:10px 0}
+.fit-panel>p{font-size:13px;line-height:1.75;color:#555;margin:8px 0}
+.fit-panel.fit-clear{border-left-color:#28784b}
+.fit-panel.fit-conditional{border-left-color:#b7791f}
+.fit-panel.fit-no_fit{border-left-color:var(--red)}
+.fit-reasons{margin-top:16px}
+.fit-reasons strong{font-size:12px;display:block;margin-bottom:7px}
+.fit-reasons ul{margin:0;padding-left:20px}
+.fit-reasons li{font-size:12px;line-height:1.65;color:#555;margin:4px 0}
+.context-grid label small{display:block;font-size:10px;line-height:1.55;color:#777;font-weight:400;margin:5px 0 8px}
+@media(max-width:600px){.fit-panel{padding:18px}.fit-panel h2{font-size:18px}}
