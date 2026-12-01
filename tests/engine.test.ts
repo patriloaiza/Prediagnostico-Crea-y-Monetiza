@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { questions } from '../src/data/questions'
 import { assessConsultingFit, calculateResult } from '../src/engine'
-import type { Answers, PillarId } from '../src/types'
+import type { Answers, AssessmentContext, PillarId } from '../src/types'
 
 const choose = (id: keyof Answers, option: string, answers: Answers) => { answers[id] = option }
 const base = (): Answers => ({
@@ -186,6 +186,28 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
     })
     const result = calculateResult(questions, answers)
     expect(result.primary).not.toBe('P4')
+  })
+
+
+  it.each([
+    ['formación o cursos', { serviceExpectation: 'course' }],
+    ['ejecución integral fuera del alcance', { serviceExpectation: 'full_service' }],
+    ['operación indefinida', { serviceExpectation: 'ongoing_operations' }],
+    ['pago solo por comisión', { paymentModel: 'commission_only' }],
+    ['garantías comerciales', { outcomeExpectation: 'guaranteed_results' }],
+    ['ámbito excluido', { sectorFit: 'restricted' }],
+    ['proyecto ajeno a experiencia profesional', { expertiseBase: 'outside_scope' }],
+  ] as Array<[string, Partial<AssessmentContext>]>)('marca no encaja cuando se declara %s', (_label, override) => {
+    const fit = assessConsultingFit('P1', {
+      expertiseBase: 'professional_knowledge',
+      serviceExpectation: 'collaborative',
+      paymentModel: 'project_fee',
+      outcomeExpectation: 'realistic',
+      sectorFit: 'compatible',
+      ...override,
+    })
+    expect(fit.status).toBe('no_fit')
+    expect(fit.blockers.length).toBeGreaterThan(0)
   })
 
 })
