@@ -124,7 +124,7 @@ describe('simulaciones basadas en las tres anécdotas aportadas por Patricia', (
       expect(result.fit.alerts.some(item => item.code === 'IMPLEMENTATION_COMMITMENT')).toBe(true)
     }
     if (context.visibilityPreference === 'alternatives_only') {
-      expect(result.fit.alerts.some(item => item.code === 'CAMERA_NOT_REQUIRED')).toBe(false)
+      expect(result.fit.alerts.some(item => item.code === 'CAMERA_NOT_REQUIRED' && item.level === 'red')).toBe(false)
       expect(result.fit.alerts.some(item => item.code === 'CAMERA_NOT_REQUIRED' && item.level === 'info')).toBe(true)
     }
     if (context.budgetReadiness === 'no_budget' || context.budgetReadiness === 'limited') {
