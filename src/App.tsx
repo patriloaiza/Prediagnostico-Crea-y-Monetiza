@@ -7,16 +7,14 @@ import type { Answers, PillarId } from './types'
 const optionLabel = (questionId: string, answerId: string) =>
   questions.find(q => q.id === questionId)?.options.find(o => o.id === answerId)?.label ?? ''
 
-const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-
 function App() {
   const [answers, setAnswers] = useState<Answers>({})
   const [step, setStep] = useState(-2)
   const [showResults, setShowResults] = useState(false)
-  const [context, setContext] = useState({ name: '', email: '', profession: '', audience: '', businessModel: '', clientSituation: '', brand: '', role: '' })
+  const [context, setContext] = useState({ name: '', profession: '', audience: '', businessModel: '', clientSituation: '', brand: '', role: '' })
   const [contextError, setContextError] = useState('')
   const bookingUrl = (import.meta as any).env?.VITE_BOOKING_URL ?? ''
-  const result = useMemo(() => calculateResult(questions, answers), [answers])
+  const result = useMemo(() => calculateResult(questions, answers, { businessModel: context.businessModel, clientSituation: context.clientSituation }), [answers, context.businessModel, context.clientSituation])
   const answeredCount = Object.keys(answers).length
   const current = questions[step]
   const selected = current ? answers[current.id] : undefined
@@ -35,15 +33,18 @@ function App() {
     setShowResults(false)
   }
 
-  const profile = answers.Q1 === 'consolidated'
+  const hasRecentClients = ['few', 'some', 'many'].includes(answers.Q4 ?? '')
+  const profile = answers.Q1 === 'consolidated' && hasRecentClients
     ? 'Profesional con actividad consolidada en etapa de evolución'
-    : answers.Q1 === 'time'
-      ? 'Profesional cuya actividad depende en gran medida de su tiempo'
-      : answers.Q1 === 'experience'
-        ? 'Profesional con experiencia por estructurar en una oferta'
-        : answers.Q1 === 'transition'
-          ? 'Profesional en transición o exploración de una nueva dirección'
-          : 'Situación profesional por profundizar'
+    : answers.Q1 === 'time' && hasRecentClients
+      ? 'Profesional con actividad comercial cuya entrega depende en gran medida de su tiempo'
+      : answers.Q1 === 'transition'
+        ? 'Profesional en transición o exploración de una nueva dirección'
+        : !hasRecentClients
+          ? 'Profesional con experiencia que está estructurando o validando su actividad comercial'
+          : answers.Q1 === 'experience'
+            ? 'Profesional con experiencia por estructurar en una oferta'
+            : 'Situación profesional por profundizar'
 
   const evidence = primary ? questions
     .filter(q => ['Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q11','Q12'].includes(q.id))
@@ -266,7 +267,7 @@ function App() {
 
         {result.notes.length > 0 && <section className="analysis-section caution">
           <div className="section-title"><AlertCircle size={18}/><div><span className="section-label">PUNTOS POR CONFIRMAR</span><h2>Aspectos que requieren conversación</h2></div></div>
-          {result.notes.map((note, i) => <p className="note" key={i}>{note}</p>)}
+          {result.notes.map(note => <p className={'note note-' + note.severity} key={note.code}>{note.message}</p>)}
         </section>}
 
         <section className="analysis-section">
@@ -282,7 +283,7 @@ function App() {
         <section className="score-card">
           <div className="section-heading"><div><span className="section-label">COMPARACIÓN DE AFINIDAD</span><h2>Lectura de los cinco pilares</h2></div><span className={'confidence confidence-' + result.confidence}>Confianza {result.confidence}</span></div>
           {result.scores.map(item => <div className="score-row" key={item.pillar}>
-            <div className="score-name"><span>{item.pillar} · {pillarInfo[item.pillar].name}</span><strong>{item.score}</strong></div>
+            <div className="score-name"><span>{item.pillar} · {pillarInfo[item.pillar].name}<small>Apoyo directo: {item.directScore}/100</small></span><strong>{item.score}</strong></div>
             <div className="track"><div className="fill" style={{ width: item.score + '%' }}/></div>
           </div>)}
           <p className="fine-print">Los valores representan afinidad relativa según las respuestas y no una probabilidad de éxito, una calificación personal ni una promesa de resultados.</p>
@@ -325,17 +326,16 @@ function App() {
       <p className="question-prompt">Estas respuestas nos ayudan a interpretar tu situación real y no solo tus percepciones.</p>
       <div className="context-grid">
         <label>Nombre completo<input value={context.name} onChange={e=>setContext(v=>({...v,name:e.target.value}))} placeholder="Tu nombre"/></label>
-        <label>Correo electrónico<input type="email" value={context.email} onChange={e=>setContext(v=>({...v,email:e.target.value}))} placeholder="tu@correo.com"/></label>
         <label>Profesión o área de conocimiento<input value={context.profession} onChange={e=>setContext(v=>({...v,profession:e.target.value}))} placeholder="Ej. Psicología, consultoría, medicina"/></label>
         <label>¿A quién ayudas y con qué?<textarea value={context.audience} onChange={e=>setContext(v=>({...v,audience:e.target.value}))} placeholder="Describe brevemente a quién ayudas y qué situación resuelves."/></label>
-        <label>¿Cómo comercializas actualmente tu conocimiento o servicios?<select value={context.businessModel} onChange={e=>setContext(v=>({...v,businessModel:e.target.value}))}><option value="">Selecciona una opción</option><option>Servicios individuales o consultoría</option><option>Programas, talleres o cursos</option><option>Productos o recursos digitales</option><option>Combinación de servicios y productos</option><option>Aún no comercializo una oferta</option><option>Otro modelo</option></select></label>
-        <label>¿Cómo describirías tu situación actual con clientes de pago?<select value={context.clientSituation} onChange={e=>setContext(v=>({...v,clientSituation:e.target.value}))}><option value="">Selecciona una opción</option><option>Aún no tengo clientes de pago</option><option>Clientes esporádicos o irregulares</option><option>Clientes de manera recurrente</option><option>Tengo demanda, pero mi capacidad es limitada</option><option>Estoy en transición o redefiniendo mi actividad</option></select></label>
+        <label>¿Cómo comercializas actualmente tu conocimiento o servicios?<select value={context.businessModel} onChange={e=>setContext(v=>({...v,businessModel:e.target.value}))}><option value="">Selecciona una opción</option><option value="services">Servicios individuales o consultoría</option><option value="programs">Programas, talleres o cursos</option><option value="digital_products">Productos o recursos digitales</option><option value="combined">Combinación de servicios y productos</option><option value="none">Aún no comercializo una oferta</option><option value="other">Otro modelo</option></select></label>
+        <label>¿Cómo describirías tu situación actual con clientes de pago?<select value={context.clientSituation} onChange={e=>setContext(v=>({...v,clientSituation:e.target.value}))}><option value="">Selecciona una opción</option><option value="none">Aún no tengo clientes de pago</option><option value="occasional">Clientes esporádicos o irregulares</option><option value="recurring">Clientes de manera recurrente</option><option value="demand_limited">Tengo demanda, pero mi capacidad es limitada</option><option value="transition">Estoy en transición o redefiniendo mi actividad</option></select></label>
         <label>Nombre de tu marca o empresa (opcional)<input value={context.brand} onChange={e=>setContext(v=>({...v,brand:e.target.value}))} placeholder="Nombre comercial"/></label>
         <label>Tu cargo o rol (opcional)<input value={context.role} onChange={e=>setContext(v=>({...v,role:e.target.value}))} placeholder="Ej. Fundadora, terapeuta, consultor"/></label>
       </div>
       {contextError && <p className="context-error">{contextError}</p>}
-      <div className="question-nav"><button className="button secondary" onClick={()=>setStep(-2)}><ArrowLeft size={16}/> Anterior</button><button className="button primary" onClick={()=>{if(!context.name.trim()||!context.email.trim()||!context.profession.trim()||!context.audience.trim()||!context.businessModel||!context.clientSituation){setContextError('Completa nombre, correo, profesión, a quién ayudas, modelo comercial y situación con clientes para continuar.');return} if(!isValidEmail(context.email)){setContextError('Revisa el formato del correo electrónico.');return} setContextError('');setStep(0)}}>Continuar a las 14 preguntas <ArrowRight size={16}/></button></div>
-      <p className="save-note">En esta prueba no se transmite ni almacena esta información. La conexión con GHL se implementará en una etapa posterior.</p>
+      <div className="question-nav"><button className="button secondary" onClick={()=>setStep(-2)}><ArrowLeft size={16}/> Anterior</button><button className="button primary" onClick={()=>{if(!context.name.trim()||!context.profession.trim()||!context.audience.trim()||!context.clientSituation){setContextError('Completa nombre, profesión, a quién ayudas y situación con clientes para continuar.');return} setContextError('');setStep(0)}}>Continuar a las 14 preguntas <ArrowRight size={16}/></button></div>
+      <p className="save-note">En esta prueba tus respuestas se procesan en esta sesión del navegador. No se envían a GHL ni se guardan en un servidor. No necesitamos tu correo electrónico para mostrarte el resultado.</p>
     </section> : <section className="questionnaire">
       <div className="progress-meta"><span>PREGUNTA {step + 1} DE {questions.length}</span><span>{Math.round((answeredCount / questions.length) * 100)}% completado</span></div>
       <div className="progress-track"><div className="progress-fill" style={{ width: ((step + 1) / questions.length * 100) + '%' }}/></div>
