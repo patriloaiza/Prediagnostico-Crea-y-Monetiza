@@ -103,7 +103,7 @@ describe('simulaciones de perfiles completos del prediagnóstico', () => {
     expect(scores).toEqual(expectedScores)
     expect(result.confidence).toBe(expectedConfidence)
     if (name.startsWith('P1') || name.startsWith('P2') || name.startsWith('P3') || name.startsWith('P4')) expect(result.fit.status).toBe('clear')
-    if (name.startsWith('P5')) expect(result.fit.status).toBe('conditional')
+    if (name.startsWith('P5')) expect(result.fit.status).toBe('review')
 
     if (name.startsWith('P2')) expect(result.secondary).toBe('P3')
     if (name.startsWith('P5')) expect(result.notes.some(note => note.code === 'P5_SCOPE_CONFIRMATION')).toBe(true)
