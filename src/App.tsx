@@ -34,7 +34,7 @@ const contextLabels: Record<string, string> = {
   compatible: 'No; mi actividad no pertenece a esos ámbitos',
   restricted: 'Sí; mi actividad está relacionada con alguno de esos ámbitos',
 }
-const contextLabel = (value: string) => contextLabels[value] ?? value
+const contextLabel = (value?: string) => value ? contextLabels[value] ?? value : 'No especificado'
 
 function App() {
   const [answers, setAnswers] = useState<Answers>({})
