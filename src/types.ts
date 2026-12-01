@@ -32,7 +32,7 @@ export interface AssessmentContext {
   serviceExpectation?: string
   paymentModel?: string
   outcomeExpectation?: string
-  sectorFit?: 'compatible' | 'restricted' | 'unsure' | ''
+  sectorFit?: string
 }
 
 export interface FitAssessment {
