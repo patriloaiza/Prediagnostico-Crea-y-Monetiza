@@ -1,4 +1,4 @@
-import type { Answers, AssessmentContext, AssessmentNote, AssessmentResult, PillarId, Question, QuestionDimension, QuestionId } from './types'
+import type { Answers, AssessmentContext, AssessmentNote, AssessmentResult, FitAssessment, PillarId, Question, QuestionDimension, QuestionId } from './types'
 
 export const pillarInfo: Record<PillarId, { name: string; short: string; description: string }> = {
   P1: { name: 'Estrategia de Negocio', short: 'Estrategia', description: 'Estructurar tu modelo de negocio, oferta, propuesta de valor, precios y proceso comercial.' },
@@ -32,6 +32,70 @@ function contextClientMismatch(context: AssessmentContext, q4Answer?: string) {
   if (situation === 'demand_limited') return ['none', 'transition'].includes(q4Answer)
   if (situation === 'transition') return ['some', 'many'].includes(q4Answer)
   return false
+}
+
+/**
+ * Califica el encaje comercial por separado de la afinidad con los pilares.
+ * Un buen puntaje nunca neutraliza una condición de no encaje.
+ */
+export function assessConsultingFit(
+  primary: PillarId | null,
+  context: AssessmentContext,
+  notes: AssessmentNote[] = [],
+): FitAssessment {
+  const blockers: string[] = []
+  const pending: string[] = []
+
+  if (context.expertiseBase === 'outside_scope') {
+    blockers.push('El proyecto no está basado en conocimiento o experiencia profesional que corresponda al alcance de CREA Y MONETIZA.')
+  }
+  if (context.serviceExpectation === 'full_service') {
+    blockers.push('Se busca una ejecución integral hecha por la consultora, más allá de la implementación tecnológica prediseñada del Pilar 5.')
+  }
+  if (context.serviceExpectation === 'ongoing_operations') {
+    blockers.push('Se requieren tareas operativas internas o disponibilidad indefinida de la consultora.')
+  }
+  if (context.serviceExpectation === 'course') {
+    blockers.push('Se está buscando un curso o formación, y CREA Y MONETIZA ofrece consultoría estratégica y una implementación tecnológica prediseñada, no cursos.')
+  }
+  if (context.paymentModel === 'commission_only') {
+    blockers.push('La modalidad de pago propuesta es exclusivamente por comisión o resultados.')
+  }
+  if (context.outcomeExpectation === 'guaranteed_results') {
+    blockers.push('Se esperan garantías de ventas, ingresos, seguidores, viralidad u otros resultados que no se pueden prometer.')
+  }
+  if (context.sectorFit === 'restricted') {
+    blockers.push('La actividad declarada pertenece a un ámbito excluido de las condiciones de trabajo de la consultoría.')
+  }
+
+  if (!context.expertiseBase) pending.push('Confirmar que el proyecto se apoya en conocimiento o experiencia profesional.')
+  else if (context.expertiseBase === 'developing') pending.push('Precisar la experiencia, el conocimiento y el problema profesional que se desea convertir en una oferta.')
+
+  if (!context.serviceExpectation) pending.push('Aclarar qué tipo de acompañamiento se está buscando.')
+  else if (context.serviceExpectation === 'unsure') pending.push('Aclarar si se busca trabajar la estrategia en conjunto o implementar el paquete tecnológico prediseñado.')
+  else if (context.serviceExpectation === 'p5_implementation' && primary !== 'P5') {
+    pending.push('La persona busca implementación tecnológica, pero las respuestas todavía no confirman que el Pilar 5 sea la prioridad adecuada.')
+  } else if (context.serviceExpectation === 'collaborative' && primary === 'P5') {
+    pending.push('La prioridad detectada es el Pilar 5, que incluye implementación prediseñada. Confirmar que la persona realmente necesita y desea ese alcance.')
+  }
+
+  if (!context.paymentModel || context.paymentModel === 'unsure') pending.push('Confirmar que existe disposición para contratar un proyecto con alcance y honorarios definidos.')
+  if (!context.outcomeExpectation || context.outcomeExpectation === 'unsure') pending.push('Alinear las expectativas sobre resultados y límites de la consultoría.')
+  if (!context.sectorFit || context.sectorFit === 'unsure') pending.push('Confirmar que la actividad no pertenece a los ámbitos excluidos.')
+
+  if (primary === 'P5') pending.push('Validar que el objetivo, los activos, los accesos y los procesos encajan con la solución prediseñada del Pilar 5.')
+  if (primary === 'P4' && notes.some(note => note.code === 'CONTEXT_CLIENTS_MISMATCH')) {
+    pending.push('Aclarar la contradicción sobre la situación actual de clientes antes de confirmar la Jornada de Negocio Digital.')
+  }
+  if (notes.some(note => note.severity === 'alta') && !pending.some(item => item.includes('contradicción'))) {
+    pending.push('Resolver las inconsistencias importantes detectadas en las respuestas antes de confirmar una propuesta.')
+  }
+
+  return {
+    status: blockers.length ? 'no_fit' : pending.length ? 'conditional' : 'clear',
+    blockers,
+    pending: [...new Set(pending)],
+  }
 }
 
 export function calculateResult(
@@ -83,13 +147,21 @@ export function calculateResult(
     return {
       scores, primary: null, secondary: null, confidence: 'baja',
       answeredWeight, totalWeight, missingEssentials, notes,
+      fit: assessConsultingFit(null, context, notes),
     }
   }
+
+  const hasStrategicDecisionSignal =
+    ['capacity', 'priorities', 'infrastructure'].includes(answers.Q11 ?? '') ||
+    ['time', 'systems'].includes(answers.Q12 ?? '') ||
+    answers.Q13 === 'clients' ||
+    answers.Q14 === 'evolution'
 
   const p4Eligible =
     ['time', 'consolidated'].includes(answers.Q1 ?? '') &&
     ['defined', 'validated'].includes(answers.Q2 ?? '') &&
     hasPayingClients(answers.Q4) &&
+    hasStrategicDecisionSignal &&
     !contextMismatch
 
   const p3Eligible = ['defined', 'validated'].includes(answers.Q2 ?? '')
@@ -147,6 +219,7 @@ export function calculateResult(
       'Antes de confirmar el alcance, será necesario validar que la solución prediseñada responda a tu objetivo y revisar insumos, contenidos, accesos y disponibilidad de una subcuenta GHL o alternativa. Estos pendientes se pueden preparar; no son un bloqueo automático.')
   }
 
+  const fit = assessConsultingFit(primary, context, notes)
   const diff = ranked.length > 1 ? ranked[0].score - ranked[1].score : 100
   let confidence: AssessmentResult['confidence'] = 'alta'
   if (missingEssentials.length >= 2 || notes.some(note => note.severity === 'alta')) confidence = 'baja'
@@ -154,6 +227,6 @@ export function calculateResult(
 
   return {
     scores, primary, secondary, confidence, answeredWeight,
-    totalWeight, missingEssentials, notes,
+    totalWeight, missingEssentials, notes, fit,
   }
 }
