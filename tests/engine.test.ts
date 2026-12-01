@@ -210,4 +210,31 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
     expect(fit.blockers.length).toBeGreaterThan(0)
   })
 
+
+  it('no permite que una afinidad alta oculte una condición comercial excluyente', () => {
+    const result = calculateResult(questions, base(), {
+      expertiseBase: 'professional_knowledge',
+      serviceExpectation: 'collaborative',
+      paymentModel: 'commission_only',
+      outcomeExpectation: 'realistic',
+      sectorFit: 'compatible',
+    })
+    expect(result.primary).toBe('P1')
+    expect(result.scores.find(item => item.pillar === 'P1')!.score).toBeGreaterThan(80)
+    expect(result.fit.status).toBe('no_fit')
+    expect(result.fit.blockers.length).toBeGreaterThan(0)
+  })
+
+  it('clasifica como condicionado un prediagnóstico con datos esenciales incompletos', () => {
+    const result = calculateResult(questions, { Q1: 'experience', Q2: 'undefined', Q10: 'p1' }, {
+      expertiseBase: 'professional_knowledge',
+      serviceExpectation: 'collaborative',
+      paymentModel: 'project_fee',
+      outcomeExpectation: 'realistic',
+      sectorFit: 'compatible',
+    })
+    expect(result.fit.status).toBe('conditional')
+    expect(result.fit.pending.some(item => item.includes('respuestas esenciales'))).toBe(true)
+  })
+
 })
