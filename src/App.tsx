@@ -356,7 +356,7 @@ function App() {
 
         <section className="clarity-cta">
           <span className="section-label">TU SIGUIENTE PASO</span>
-          <h2>No tienes que resolverlo todo por tu cuenta.</h2>
+          <h2>{result.fit.status === 'no_fit' ? 'Esta consultoría no es la solución adecuada para lo que estás buscando.' : 'No tienes que resolverlo todo por tu cuenta.'}</h2>
           {result.fit.status === 'no_fit'
             ? <p>Con la información declarada no recomendamos agendar una sesión comercial ni preparar una propuesta. La lectura del pilar se conserva únicamente como referencia de la necesidad que parece tener mayor afinidad con tus respuestas.</p>
             : <><p>{result.fit.status === 'conditional'
