@@ -69,6 +69,13 @@ export function assessConsultingFit(
     blockers.push('La actividad declarada pertenece a un ámbito excluido de las condiciones de trabajo de la consultoría.')
   }
 
+  if (context.aiReadiness === 'refuses') {
+    blockers.push('La persona no está dispuesta a utilizar IA, aunque la metodología y la promesa de trabajo requieren apertura a explorarla como apoyo para potenciar su conocimiento.')
+  }
+  if (context.implementationCommitment === 'unwilling') {
+    blockers.push('La persona no está dispuesta a comprometerse con las tareas, decisiones e implementación que corresponden a su lado del proceso.')
+  }
+
   if (!primary) pending.push('Completar el prediagnóstico para identificar una prioridad de trabajo.')
   if (hasMissingEssentials) pending.push('Completar las respuestas esenciales sobre oferta, clientes, capacidad y procesos antes de confirmar el encaje.')
   if (!context.expertiseBase) pending.push('Confirmar que el proyecto se apoya en conocimiento o experiencia profesional.')
@@ -85,6 +92,15 @@ export function assessConsultingFit(
   if (!context.paymentModel || context.paymentModel === 'unsure') pending.push('Confirmar que existe disposición para contratar un proyecto con alcance y honorarios definidos.')
   if (!context.outcomeExpectation || context.outcomeExpectation === 'unsure') pending.push('Alinear las expectativas sobre resultados y límites de la consultoría.')
   if (!context.sectorFit || context.sectorFit === 'unsure') pending.push('Confirmar que la actividad no pertenece a los ámbitos excluidos.')
+  if (!context.aiReadiness || context.aiReadiness === 'unsure') pending.push('Aclarar la disposición a explorar el uso de IA en el proceso.')
+  else if (context.aiReadiness === 'cautious') pending.push('Conversar sobre los temores frente a la IA y acordar un uso gradual, práctico y bajo control de la persona.')
+  if (!context.implementationCommitment || context.implementationCommitment === 'unsure') pending.push('Confirmar el compromiso para tomar decisiones, entregar insumos y ejecutar las tareas acordadas.')
+  else if (context.implementationCommitment === 'limited') pending.push('Acordar de antemano el tiempo y la capacidad real para ejecutar las tareas entre sesiones.')
+  if (!context.budgetReadiness || context.budgetReadiness === 'unsure') pending.push('Confirmar la disponibilidad de inversión para un proyecto con alcance y honorarios definidos.')
+  else if (context.budgetReadiness === 'limited') pending.push('Definir un alcance realista y confirmar si existe presupuesto suficiente para contratarlo.')
+  else if (context.budgetReadiness === 'no_budget') pending.push('La persona indica que actualmente no cuenta con presupuesto; no se debe preparar una propuesta hasta confirmar disponibilidad de inversión.')
+  if (!context.visibilityPreference || context.visibilityPreference === 'unsure') pending.push('Aclarar qué nivel de visibilidad está dispuesta a asumir y qué formatos puede sostener.')
+  else if (context.visibilityPreference === 'alternatives_only') pending.push('No desea salir en cámara; explorar formatos alternativos de visibilidad antes de recomendar Marca de Autoridad o Sistema de Contenido.')
 
   if (primary === 'P5') pending.push('Validar que el objetivo, los activos, los accesos y los procesos encajan con la solución prediseñada del Pilar 5.')
   if (primary === 'P4' && notes.some(note => note.code === 'CONTEXT_CLIENTS_MISMATCH')) {
