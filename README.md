@@ -63,3 +63,19 @@ Además de identificar el pilar con mayor afinidad, el motor califica el encaje 
 - **No encaja:** el prospecto declara que busca formación/cursos, ejecución integral fuera del Pilar 5, tareas operativas indefinidas, pago exclusivamente por comisiones, garantías de resultados o trabaja en ámbitos excluidos.
 
 Pilar 4 requiere actividad comercial estable (al menos 3 clientes pagadores en los últimos seis meses según las categorías del formulario), oferta definida o validada y una señal de decisión estratégica pendiente. Pilar 5 se conserva como encaje condicionado hasta validar que el requerimiento coincide con el ecosistema prediseñado y que están disponibles insumos y accesos.
+
+
+## Validación de preparación frente a IA y ejecución
+El formulario de contexto también pregunta:
+- Disposición a explorar IA: apertura, cautela, rechazo o duda. El rechazo explícito se considera incompatible con la metodología actual; la cautela se trata como una condición para conversar y adaptar el proceso.
+- Compromiso de ejecución: la consultoría estratégica requiere decisiones, entrega de insumos y ejecución por parte del cliente o su equipo. La negativa explícita a asumir esas tareas se considera no encaje.
+- Disponibilidad de inversión: no tener presupuesto se registra como pendiente para no avanzar a propuesta; por sí solo no es un juicio sobre la persona.
+- Preferencia de visibilidad: no querer aparecer en cámara no excluye. Se pueden explorar formatos escritos, audio y otros medios. No querer visibilidad pública sí requiere revisar la compatibilidad con el objetivo de marca.
+
+## Casos de prueba derivados de anécdotas
+Se incorporaron tres simulaciones con supuestos explícitos:
+1. Fundación que organiza maratones de meditación y propone remunerar campañas exclusivamente con comisiones.
+2. Profesional con productos existentes que rechaza utilizar IA para modernizarlos.
+3. Profesional que desea marca y productos digitales, pero no puede comprometerse con ejecución ni inversión en el momento actual; prefiere no aparecer en cámara.
+
+Las simulaciones sirven para comprobar las reglas del motor, no para afirmar hechos no conocidos sobre personas reales. Los datos de clientes, ventas o madurez que no estaban en las anécdotas se señalan como supuestos dentro de los casos.
