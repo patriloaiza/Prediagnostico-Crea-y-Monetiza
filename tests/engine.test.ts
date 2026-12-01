@@ -154,7 +154,7 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
       visibilityPreference: 'on_camera',
     })
     expect(fit.status).toBe('clear')
-    expect(fit.blockers).toHaveLength(0)
+    expect(fit.alerts.filter(alert => alert.level !== 'info')).toHaveLength(0)
     expect(fit.pending).toHaveLength(0)
   })
 
@@ -166,11 +166,11 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
       outcomeExpectation: 'realistic',
       sectorFit: 'compatible',
     })
-    expect(fit.status).toBe('conditional')
+    expect(fit.status).toBe('review')
     expect(fit.pending.some(item => item.includes('Pilar 5'))).toBe(true)
   })
 
-  it('clasifica como no encaja ante condiciones comerciales o de alcance incompatibles', () => {
+  it('genera alertas para conversar cuando aparecen condiciones comerciales o de alcance incompatibles', () => {
     const fit = assessConsultingFit('P1', {
       expertiseBase: 'professional_knowledge',
       serviceExpectation: 'ongoing_operations',
@@ -178,8 +178,9 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
       outcomeExpectation: 'guaranteed_results',
       sectorFit: 'restricted',
     })
-    expect(fit.status).toBe('no_fit')
-    expect(fit.blockers.length).toBeGreaterThanOrEqual(4)
+    expect(fit.status).toBe('review')
+    expect(fit.alerts.length).toBeGreaterThanOrEqual(4)
+    expect(fit.alerts.every(alert => alert.meetingQuestion.length > 0)).toBe(true)
   })
 
   it('no habilita P4 si hay negocio y clientes pero no aparece una decisión estratégica que justifique la jornada', () => {
@@ -201,7 +202,7 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
     ['garantías comerciales', { outcomeExpectation: 'guaranteed_results' }],
     ['ámbito excluido', { sectorFit: 'restricted' }],
     ['proyecto ajeno a experiencia profesional', { expertiseBase: 'outside_scope' }],
-  ] as Array<[string, Partial<AssessmentContext>]>)('marca no encaja cuando se declara %s', (_label, override) => {
+  ] as Array<[string, Partial<AssessmentContext>]>)('genera una alerta conversable cuando se declara %s', (_label, override) => {
     const fit = assessConsultingFit('P1', {
       expertiseBase: 'professional_knowledge',
       serviceExpectation: 'collaborative',
@@ -210,12 +211,12 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
       sectorFit: 'compatible',
       ...override,
     })
-    expect(fit.status).toBe('no_fit')
-    expect(fit.blockers.length).toBeGreaterThan(0)
+    expect(fit.status).toBe('review')
+    expect(fit.alerts.length).toBeGreaterThan(0)
   })
 
 
-  it('no permite que una afinidad alta oculte una condición comercial excluyente', () => {
+  it('mantiene la prioridad diagnóstica y alerta sin descartar por una condición comercial', () => {
     const result = calculateResult(questions, base(), {
       expertiseBase: 'professional_knowledge',
       serviceExpectation: 'collaborative',
@@ -225,8 +226,8 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
     })
     expect(result.primary).toBe('P1')
     expect(result.scores.find(item => item.pillar === 'P1')!.score).toBeGreaterThan(80)
-    expect(result.fit.status).toBe('no_fit')
-    expect(result.fit.blockers.length).toBeGreaterThan(0)
+    expect(result.fit.status).toBe('review')
+    expect(result.fit.alerts.some(alert => alert.code === 'COMMISSION_ONLY_PROPOSAL')).toBe(true)
   })
 
   it('clasifica como condicionado un prediagnóstico con datos esenciales incompletos', () => {
