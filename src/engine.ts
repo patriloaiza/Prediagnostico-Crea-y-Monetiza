@@ -155,7 +155,7 @@ export function calculateResult(
   }
 
   const hasStrategicDecisionSignal =
-    ['capacity', 'priorities', 'infrastructure'].includes(answers.Q11 ?? '') ||
+    ['capacity', 'priorities'].includes(answers.Q11 ?? '') ||
     ['time', 'systems'].includes(answers.Q12 ?? '') ||
     answers.Q13 === 'clients' ||
     answers.Q14 === 'evolution'
@@ -163,7 +163,7 @@ export function calculateResult(
   const p4Eligible =
     ['time', 'consolidated'].includes(answers.Q1 ?? '') &&
     ['defined', 'validated'].includes(answers.Q2 ?? '') &&
-    hasPayingClients(answers.Q4) &&
+    ['some', 'many'].includes(answers.Q4 ?? '') &&
     hasStrategicDecisionSignal &&
     !contextMismatch
 
