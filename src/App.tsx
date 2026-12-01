@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, ClipboardList, RotateCcw, Sparkles, Target, Eye, Layers3, AlertCircle, ShieldCheck } from 'lucide-react'
 import { questions } from './data/questions'
 import { calculateResult, pillarInfo } from './engine'
-import type { Answers, PillarId } from './types'
+import type { Answers, AssessmentContext, PillarId } from './types'
 
 const optionLabel = (questionId: string, answerId: string) =>
   questions.find(q => q.id === questionId)?.options.find(o => o.id === answerId)?.label ?? ''
@@ -18,6 +18,21 @@ const contextLabels: Record<string, string> = {
   recurring: 'Clientes de manera recurrente',
   demand_limited: 'Tengo demanda, pero mi capacidad es limitada',
   transition: 'Estoy en transición o redefiniendo mi actividad',
+  professional_knowledge: 'Mi proyecto parte de mi conocimiento y experiencia profesional',
+  developing: 'Estoy definiendo cómo convertir mi experiencia en una propuesta concreta',
+  outside_scope: 'Mi proyecto no parte de conocimiento o experiencia profesional',
+  collaborative: 'Consultoría estratégica: trabajamos juntos y yo o mi equipo implementa',
+  p5_implementation: 'Implementación de los activos digitales prediseñados del Pilar 5',
+  full_service: 'Quiero que la consultora haga toda la estrategia y toda la ejecución',
+  ongoing_operations: 'Necesito tareas operativas internas de manera continua o indefinida',
+  course: 'Busco un curso, capacitación o programa de formación',
+  unsure: 'Todavía no tengo claro qué tipo de acompañamiento necesito',
+  project_fee: 'Estoy dispuesto/a a contratar un proyecto con alcance y honorarios definidos',
+  commission_only: 'Busco pagar exclusivamente con comisiones o según resultados',
+  realistic: 'Busco estrategia y orientación, sin garantías de resultados comerciales',
+  guaranteed_results: 'Necesito garantías de ventas, ingresos, seguidores o viralidad',
+  compatible: 'No; mi actividad no pertenece a esos ámbitos',
+  restricted: 'Sí; mi actividad está relacionada con alguno de esos ámbitos',
 }
 const contextLabel = (value: string) => contextLabels[value] ?? value
 
@@ -25,10 +40,25 @@ function App() {
   const [answers, setAnswers] = useState<Answers>({})
   const [step, setStep] = useState(-2)
   const [showResults, setShowResults] = useState(false)
-  const [context, setContext] = useState({ name: '', profession: '', audience: '', businessModel: '', clientSituation: '', brand: '', role: '' })
+  const [context, setContext] = useState({
+    name: '', profession: '', audience: '', businessModel: '', clientSituation: '', brand: '', role: '',
+    expertiseBase: '' as AssessmentContext['expertiseBase'] | '',
+    serviceExpectation: '' as AssessmentContext['serviceExpectation'] | '',
+    paymentModel: '' as AssessmentContext['paymentModel'] | '',
+    outcomeExpectation: '' as AssessmentContext['outcomeExpectation'] | '',
+    sectorFit: '' as AssessmentContext['sectorFit'] | '',
+  })
   const [contextError, setContextError] = useState('')
   const bookingUrl = (import.meta as any).env?.VITE_BOOKING_URL ?? ''
-  const result = useMemo(() => calculateResult(questions, answers, { businessModel: context.businessModel, clientSituation: context.clientSituation }), [answers, context.businessModel, context.clientSituation])
+  const result = useMemo(() => calculateResult(questions, answers, {
+    businessModel: context.businessModel,
+    clientSituation: context.clientSituation,
+    expertiseBase: context.expertiseBase,
+    serviceExpectation: context.serviceExpectation,
+    paymentModel: context.paymentModel,
+    outcomeExpectation: context.outcomeExpectation,
+    sectorFit: context.sectorFit,
+  }), [answers, context.businessModel, context.clientSituation, context.expertiseBase, context.serviceExpectation, context.paymentModel, context.outcomeExpectation, context.sectorFit])
   const answeredCount = Object.keys(answers).length
   const current = questions[step]
   const selected = current ? answers[current.id] : undefined
@@ -233,6 +263,18 @@ function App() {
           </div>
         </section>
 
+        <section className={'fit-panel fit-' + result.fit.status}>
+          <span className="section-label">ENCAJE CON LA CONSULTORÍA CREA Y MONETIZA</span>
+          <h2>{result.fit.status === 'clear' ? 'Encaje claro' : result.fit.status === 'conditional' ? 'Encaje condicionado: falta validar algunos puntos' : 'No encaja con las condiciones actuales de la consultoría'}</h2>
+          <p>{result.fit.status === 'clear'
+            ? 'Tus respuestas muestran compatibilidad con el tipo de consultoría, la forma de trabajo y los límites del servicio. La sesión individual permitirá confirmar el alcance concreto.'
+            : result.fit.status === 'conditional'
+              ? 'Hay una posible correspondencia, pero todavía no debemos confirmar una propuesta ni dar por hecho que el servicio es adecuado.'
+              : 'Una o más condiciones que has declarado están fuera del alcance o de las reglas de trabajo de esta consultoría. Por eso no se recomienda avanzar a una propuesta comercial.'}</p>
+          {result.fit.blockers.length > 0 && <div className="fit-reasons"><strong>Condiciones incompatibles detectadas</strong><ul>{result.fit.blockers.map(item => <li key={item}>{item}</li>)}</ul></div>}
+          {result.fit.pending.length > 0 && <div className="fit-reasons"><strong>Aspectos que debemos confirmar</strong><ul>{result.fit.pending.map(item => <li key={item}>{item}</li>)}</ul></div>}
+        </section>
+
         <section className="analysis-section core-problem">
           <div className="section-title"><Target size={18}/><div><span className="section-label">EL OBSTÁCULO CENTRAL</span><h2>Qué está limitando tu siguiente etapa</h2></div></div>
           <p className="core-problem-text">{coreProblem}</p>
@@ -240,7 +282,7 @@ function App() {
         </section>
 
         <div className="recommendation">
-          <div className="recommendation-label">PRIORIDAD RECOMENDADA</div>
+          <div className="recommendation-label">{result.fit.status === 'no_fit' ? 'MAYOR AFINIDAD DETECTADA · NO ES UNA PROPUESTA' : result.fit.status === 'conditional' ? 'PRIORIDAD PRELIMINAR · SUJETA A VALIDACIÓN' : 'PRIORIDAD RECOMENDADA'}</div>
           <div className="pillar-number">{primary}</div>
           <h2>{pillarInfo[primary].name}</h2>
           <p>{rationale[primary]}</p>
@@ -310,10 +352,14 @@ function App() {
         <section className="clarity-cta">
           <span className="section-label">TU SIGUIENTE PASO</span>
           <h2>No tienes que resolverlo todo por tu cuenta.</h2>
-          <p>En una sesión gratuita de claridad revisaremos tu situación, contrastaremos esta lectura y definiremos una prioridad concreta para tu siguiente etapa profesional.</p>
-          <ul><li>Comprenderemos el principal obstáculo que necesitas resolver.</li><li>Revisaremos si la recomendación corresponde a tu realidad.</li><li>Te llevarás una orientación sobre el primer paso que puedes dar.</li></ul>
-          {bookingUrl ? <a className="button primary booking-button" href={bookingUrl} target="_blank" rel="noreferrer">AGENDAR MI SESIÓN GRATUITA DE CLARIDAD <ArrowRight size={17}/></a> : <div className="booking-pending">El enlace de agenda se habilitará cuando conectemos tu calendario. En esta versión de prueba no se realizan reservas.</div>}
-          <p className="cta-reassurance">Conversación gratuita y sin compromiso de contratación.</p>
+          {result.fit.status === 'no_fit'
+            ? <p>Con la información declarada no recomendamos agendar una sesión comercial ni preparar una propuesta. La lectura del pilar se conserva únicamente como referencia de la necesidad que parece tener mayor afinidad con tus respuestas.</p>
+            : <><p>{result.fit.status === 'conditional'
+              ? 'La sesión de claridad servirá para revisar los puntos pendientes y comprobar si existe un alcance que podamos atender. No implica aceptar el proyecto.'
+              : 'En una sesión de claridad revisaremos el alcance concreto, confirmaremos la prioridad y definiremos si corresponde avanzar a un diagnóstico individual.'}</p>
+              <ul><li>Comprenderemos el principal obstáculo que necesitas resolver.</li><li>Revisaremos si la recomendación corresponde a tu realidad y a las condiciones del servicio.</li><li>Definiremos si existe un siguiente paso adecuado, sin compromiso de contratación.</li></ul>
+              {bookingUrl ? <a className="button primary booking-button" href={bookingUrl} target="_blank" rel="noreferrer">SOLICITAR SESIÓN DE CLARIDAD <ArrowRight size={17}/></a> : <div className="booking-pending">El enlace de agenda se habilitará cuando conectemos tu calendario. En esta versión de prueba no se realizan reservas.</div>}
+              <p className="cta-reassurance">Conversación de orientación, sin compromiso de contratación.</p></>}
         </section>
         <section className="closing">
           <h2>Una primera lectura para tomar mejores decisiones.</h2>
@@ -332,7 +378,7 @@ function App() {
       <h1>Tu experiencia tiene un valor que quizá todavía no estás aprovechando.</h1>
       <p className="lead">Tener experiencia y saber convertirla en una propuesta profesional visible, estructurada y comercializable son dos cosas diferentes. Este ejercicio te ayudará a comprender qué puede estar frenando tu siguiente etapa y qué conviene resolver primero.</p>
       <div className="intro-points">
-        <div><span className="point-icon"><ClipboardList size={20}/></span><div><strong>14 preguntas para comprender tu momento</strong><p>Además de tu contexto profesional y comercial.</p></div></div>
+        <div><span className="point-icon"><ClipboardList size={20}/></span><div><strong>14 preguntas para comprender tu momento</strong><p>Además de tu contexto profesional, comercial y de encaje con la consultoría.</p></div></div>
         <div><span className="point-icon"><Sparkles size={20}/></span><div><strong>Una lectura psicológica y estratégica</strong><p>Reconoceremos posibles patrones, barreras y oportunidades sin etiquetarte.</p></div></div>
         <div><span className="point-icon"><Check size={20}/></span><div><strong>Una ruta de solución priorizada</strong><p>Comprenderás qué trabajar primero y qué puede venir después.</p></div></div>
       </div>
@@ -348,11 +394,16 @@ function App() {
         <label>¿A quién ayudas y con qué?<textarea value={context.audience} onChange={e=>setContext(v=>({...v,audience:e.target.value}))} placeholder="Describe brevemente a quién ayudas y qué situación resuelves."/></label>
         <label>¿Cómo comercializas actualmente tu conocimiento o servicios?<select value={context.businessModel} onChange={e=>setContext(v=>({...v,businessModel:e.target.value}))}><option value="">Selecciona una opción</option><option value="services">Servicios individuales o consultoría</option><option value="programs">Programas, talleres o cursos</option><option value="digital_products">Productos o recursos digitales</option><option value="combined">Combinación de servicios y productos</option><option value="none">Aún no comercializo una oferta</option><option value="other">Otro modelo</option></select></label>
         <label>¿Cómo describirías tu situación actual con clientes de pago?<select value={context.clientSituation} onChange={e=>setContext(v=>({...v,clientSituation:e.target.value}))}><option value="">Selecciona una opción</option><option value="none">Aún no tengo clientes de pago</option><option value="occasional">Clientes esporádicos o irregulares</option><option value="recurring">Clientes de manera recurrente</option><option value="demand_limited">Tengo demanda, pero mi capacidad es limitada</option><option value="transition">Estoy en transición o redefiniendo mi actividad</option></select></label>
+        <label>¿Qué deseas convertir en una oferta o negocio?<select value={context.expertiseBase} onChange={e=>setContext(v=>({...v,expertiseBase:e.target.value}))}><option value="">Selecciona una opción</option><option value="professional_knowledge">Mi conocimiento y experiencia profesional</option><option value="developing">Estoy definiendo cómo convertir mi experiencia en una propuesta concreta</option><option value="outside_scope">Un proyecto que no parte de conocimiento o experiencia profesional</option></select></label>
+        <label>¿Qué tipo de acompañamiento estás buscando?<select value={context.serviceExpectation} onChange={e=>setContext(v=>({...v,serviceExpectation:e.target.value}))}><option value="">Selecciona una opción</option><option value="collaborative">Consultoría estratégica: trabajamos juntos y yo o mi equipo implementa</option><option value="p5_implementation">Implementación de activos digitales prediseñados del Pilar 5</option><option value="full_service">Quiero que la consultora haga toda la estrategia y toda la ejecución</option><option value="ongoing_operations">Necesito tareas operativas internas de manera continua o indefinida</option><option value="course">Busco un curso, capacitación o programa de formación</option><option value="unsure">Todavía no tengo claro qué tipo de acompañamiento necesito</option></select></label>
+        <label>¿Cómo estás considerando pagar el proyecto?<select value={context.paymentModel} onChange={e=>setContext(v=>({...v,paymentModel:e.target.value}))}><option value="">Selecciona una opción</option><option value="project_fee">Estoy dispuesto/a a contratar un proyecto con alcance y honorarios definidos</option><option value="commission_only">Busco pagar exclusivamente con comisiones o según resultados</option><option value="unsure">Todavía no lo he definido</option></select></label>
+        <label>¿Qué esperas de los resultados de la consultoría?<select value={context.outcomeExpectation} onChange={e=>setContext(v=>({...v,outcomeExpectation:e.target.value}))}><option value="">Selecciona una opción</option><option value="realistic">Busco estrategia y orientación, sin garantías de resultados comerciales</option><option value="guaranteed_results">Necesito garantías de ventas, ingresos, seguidores o viralidad</option><option value="unsure">Necesito conversar para aclarar mis expectativas</option></select></label>
+        <label>¿Tu actividad está relacionada con alguno de estos ámbitos excluidos?<small>Por ejemplo: brujería o ciencias ocultas, prácticas para dañar a terceros, apuestas o juegos de azar, alcohol o contenido sexual/pornográfico.</small><select value={context.sectorFit} onChange={e=>setContext(v=>({...v,sectorFit:e.target.value}))}><option value="">Selecciona una opción</option><option value="compatible">No, mi actividad no pertenece a esos ámbitos</option><option value="restricted">Sí, está relacionada con alguno de esos ámbitos</option><option value="unsure">No estoy seguro/a</option></select></label>
         <label>Nombre de tu marca o empresa (opcional)<input value={context.brand} onChange={e=>setContext(v=>({...v,brand:e.target.value}))} placeholder="Nombre comercial"/></label>
         <label>Tu cargo o rol (opcional)<input value={context.role} onChange={e=>setContext(v=>({...v,role:e.target.value}))} placeholder="Ej. Fundadora, terapeuta, consultor"/></label>
       </div>
       {contextError && <p className="context-error">{contextError}</p>}
-      <div className="question-nav"><button className="button secondary" onClick={()=>setStep(-2)}><ArrowLeft size={16}/> Anterior</button><button className="button primary" onClick={()=>{if(!context.name.trim()||!context.profession.trim()||!context.audience.trim()||!context.clientSituation){setContextError('Completa nombre, profesión, a quién ayudas y situación con clientes para continuar.');return} setContextError('');setStep(0)}}>Continuar a las 14 preguntas <ArrowRight size={16}/></button></div>
+      <div className="question-nav"><button className="button secondary" onClick={()=>setStep(-2)}><ArrowLeft size={16}/> Anterior</button><button className="button primary" onClick={()=>{if(!context.name.trim()||!context.profession.trim()||!context.audience.trim()||!context.clientSituation||!context.expertiseBase||!context.serviceExpectation||!context.paymentModel||!context.outcomeExpectation||!context.sectorFit){setContextError('Completa los datos de contexto y encaje para continuar.');return} setContextError('');setStep(0)}}>Continuar a las 14 preguntas <ArrowRight size={16}/></button></div>
       <p className="save-note">En esta prueba tus respuestas se procesan en esta sesión del navegador. No se envían a GHL ni se guardan en un servidor. No necesitamos tu correo electrónico para mostrarte el resultado.</p>
     </section> : <section className="questionnaire">
       <div className="progress-meta"><span>PREGUNTA {step + 1} DE {questions.length}</span><span>{Math.round((answeredCount / questions.length) * 100)}% completado</span></div>
