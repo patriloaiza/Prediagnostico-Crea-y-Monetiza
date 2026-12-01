@@ -158,7 +158,7 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
     expect(fit.pending).toHaveLength(0)
   })
 
-  it('clasifica como encaje condicionado cuando faltan precisiones o validaciones', () => {
+  it('genera alertas de validación cuando faltan precisiones o requisitos del Pilar 5', () => {
     const fit = assessConsultingFit('P5', {
       expertiseBase: 'professional_knowledge',
       serviceExpectation: 'p5_implementation',
@@ -167,7 +167,7 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
       sectorFit: 'compatible',
     })
     expect(fit.status).toBe('review')
-    expect(fit.pending.some(item => item.includes('Pilar 5'))).toBe(true)
+    expect(fit.alerts.some(alert => alert.code === 'P5_SCOPE_VALIDATION')).toBe(true)
   })
 
   it('genera alertas para conversar cuando aparecen condiciones comerciales o de alcance incompatibles', () => {
@@ -230,7 +230,7 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
     expect(result.fit.alerts.some(alert => alert.code === 'COMMISSION_ONLY_PROPOSAL')).toBe(true)
   })
 
-  it('clasifica como condicionado un prediagnóstico con datos esenciales incompletos', () => {
+  it('genera alerta de reunión cuando el prediagnóstico tiene datos esenciales incompletos', () => {
     const result = calculateResult(questions, { Q1: 'experience', Q2: 'undefined', Q10: 'p1' }, {
       expertiseBase: 'professional_knowledge',
       serviceExpectation: 'collaborative',
@@ -238,8 +238,8 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
       outcomeExpectation: 'realistic',
       sectorFit: 'compatible',
     })
-    expect(result.fit.status).toBe('conditional')
-    expect(result.fit.pending.some(item => item.includes('respuestas esenciales'))).toBe(true)
+    expect(result.fit.status).toBe('review')
+    expect(result.fit.alerts.some(alert => alert.code === 'INCOMPLETE_DIAGNOSTIC')).toBe(true)
   })
 
 })
