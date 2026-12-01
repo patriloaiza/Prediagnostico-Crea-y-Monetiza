@@ -3,7 +3,7 @@ import { questions } from '../src/data/questions'
 import { calculateResult } from '../src/engine'
 import type { Answers, PillarId } from '../src/types'
 
-const choose = (id: string, option: string, answers: Answers) => { answers[id] = option }
+const choose = (id: keyof Answers, option: string, answers: Answers) => { answers[id] = option }
 const base = (): Answers => ({
   Q1: 'experience', Q2: 'undefined', Q3: 'price', Q4: 'none',
   Q5: 'unclear', Q6: 'rare', Q7: 'not_defined', Q8: 'head',
@@ -12,29 +12,53 @@ const base = (): Answers => ({
 })
 const score = (answers: Answers, pillar: PillarId) =>
   calculateResult(questions, answers).scores.find(item => item.pillar === pillar)!.score
+const complete = (answers: Answers) => ({ ...base(), ...answers })
 
 describe('motor de prediagnóstico CREA Y MONETIZA', () => {
-  it('mantiene la puntuación normalizada entre 0 y 100', () => {
+  it('mantiene las cinco afinidades comparativas y directas entre 0 y 100', () => {
     const result = calculateResult(questions, base())
     expect(result.scores).toHaveLength(5)
-    expect(result.scores.every(item => item.score >= 0 && item.score <= 100)).toBe(true)
+    expect(result.scores.every(item =>
+      item.score >= 0 && item.score <= 100 && item.directScore >= 0 && item.directScore <= 100
+    )).toBe(true)
     expect(result.answeredWeight).toBe(100)
   })
 
-  it('no recomienda Pilar 4 a quien aún no tiene oferta ni clientes', () => {
-    const answers = base()
-    const result = calculateResult(questions, answers)
+  it('devuelve ausencia de recomendación cuando no existen respuestas', () => {
+    const result = calculateResult(questions, {})
+    expect(result.primary).toBeNull()
+    expect(result.secondary).toBeNull()
+    expect(result.scores.every(item => item.score === 0 && item.directScore === 0)).toBe(true)
+    expect(result.confidence).toBe('baja')
+  })
+
+  it('prioriza P1 cuando la oferta aún no está estructurada', () => {
+    const result = calculateResult(questions, base())
+    expect(result.primary).toBe('P1')
     expect(result.primary).not.toBe('P4')
-    expect(result.secondary).not.toBe('P4')
   })
 
-  it('permite Pilar 3 cuando existe oferta definida aunque no esté validada plenamente', () => {
-    const answers: Answers = { Q2: 'defined', Q6: 'rare', Q10: 'p3', Q14: 'content' }
-    const result = calculateResult(questions, answers)
-    expect(result.primary === 'P3' || result.secondary === 'P3').toBe(true)
+  it('puede priorizar P2 cuando la necesidad principal es autoridad y diferenciación', () => {
+    const answers = complete({
+      Q1: 'experience', Q2: 'defined', Q3: 'different', Q4: 'some',
+      Q5: 'unclear', Q6: 'rare', Q7: 'ready', Q8: 'assets',
+      Q9: 'organized', Q10: 'p2', Q11: 'authority', Q12: 'visibility',
+      Q13: 'none', Q14: 'brand',
+    })
+    expect(calculateResult(questions, answers).primary).toBe('P2')
   })
 
-  it('no habilita Pilar 3 cuando la oferta sigue indefinida', () => {
+  it('puede priorizar P3 cuando hay oferta suficientemente clara y falta un sistema de contenido', () => {
+    const answers = complete({
+      Q1: 'experience', Q2: 'defined', Q3: 'long', Q4: 'some',
+      Q5: 'visible', Q6: 'rare', Q7: 'ready', Q8: 'assets',
+      Q9: 'organized', Q10: 'p3', Q11: 'communication', Q12: 'consistency',
+      Q13: 'social', Q14: 'content',
+    })
+    expect(calculateResult(questions, answers).primary).toBe('P3')
+  })
+
+  it('no habilita P3 cuando la oferta sigue indefinida', () => {
     const answers = base()
     choose('Q10', 'p3', answers)
     choose('Q14', 'content', answers)
@@ -43,46 +67,77 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
     expect(result.secondary).not.toBe('P3')
   })
 
-  it('permite considerar Pilar 4 con negocio activo, oferta definida y clientes de pago', () => {
-    const answers = base()
-    choose('Q1', 'consolidated', answers)
-    choose('Q2', 'defined', answers)
-    choose('Q4', 'some', answers)
-    choose('Q7', 'overload', answers)
-    choose('Q8', 'method', answers)
-    choose('Q9', 'teach', answers)
-    choose('Q3', 'secure', answers)
-    choose('Q5', 'authority', answers)
-    choose('Q6', 'system', answers)
-    choose('Q12', 'time', answers)
-    choose('Q13', 'clients', answers)
-    choose('Q10', 'p4', answers)
-    choose('Q11', 'capacity', answers)
-    choose('Q14', 'evolution', answers)
-    const result = calculateResult(questions, answers)
-    expect(result.primary).toBe('P4')
+  it('exige negocio activo, oferta definida y clientes para habilitar P4', () => {
+    const answers = complete({
+      Q1: 'consolidated', Q2: 'defined', Q4: 'some', Q7: 'overload',
+      Q8: 'method', Q9: 'teach', Q3: 'secure', Q5: 'authority',
+      Q6: 'system', Q12: 'time', Q13: 'clients', Q10: 'p4',
+      Q11: 'capacity', Q14: 'evolution',
+    })
+    expect(calculateResult(questions, answers).primary).toBe('P4')
   })
 
-  it('puede priorizar Pilar 5 cuando hay necesidad tecnológica concreta', () => {
-    const answers = base()
-    choose('Q1', 'time', answers)
-    choose('Q2', 'validated', answers)
-    choose('Q4', 'some', answers)
-    choose('Q7', 'tools', answers)
-    choose('Q9', 'organized', answers)
-    choose('Q10', 'p5', answers)
-    choose('Q11', 'infrastructure', answers)
-    choose('Q12', 'systems', answers)
-    choose('Q14', 'ecosystem', answers)
+  it('no habilita P4 cuando el contexto contradice la evidencia de pagos', () => {
+    const answers = complete({
+      Q1: 'consolidated', Q2: 'validated', Q4: 'some', Q7: 'overload',
+      Q8: 'method', Q9: 'teach', Q10: 'p4', Q11: 'capacity',
+      Q12: 'time', Q14: 'evolution',
+    })
+    const result = calculateResult(questions, answers, { clientSituation: 'none' })
+    expect(result.primary).not.toBe('P4')
+    expect(result.notes.some(note => note.code === 'CONTEXT_CLIENTS_MISMATCH' && note.severity === 'alta')).toBe(true)
+    expect(result.confidence).toBe('baja')
+  })
+
+  it('puede priorizar P5 con señales tecnológicas concretas sin exigir elegibilidad para P4', () => {
+    const answers = complete({
+      Q1: 'time', Q2: 'validated', Q4: 'some', Q7: 'tools',
+      Q9: 'organized', Q10: 'p5', Q11: 'infrastructure',
+      Q12: 'systems', Q14: 'ecosystem',
+    })
     const result = calculateResult(questions, answers)
     expect(result.primary).toBe('P5')
   })
 
-  it('normaliza cuando faltan respuestas e informa las evidencias esenciales pendientes', () => {
+  it('no habilita P5 únicamente porque la persona lo declara como prioridad', () => {
+    const answers = complete({ Q10: 'p5', Q2: 'undefined', Q4: 'none', Q7: 'not_defined', Q11: 'offer', Q12: 'ideas', Q14: 'business' })
+    const result = calculateResult(questions, answers)
+    expect(result.primary).not.toBe('P5')
+    expect(result.secondary).not.toBe('P5')
+  })
+
+  it('distingue una oferta definida pendiente de validación de una oferta validada sin pagos recientes', () => {
+    const defined = calculateResult(questions, complete({ Q2: 'defined', Q4: 'none' }))
+    const validated = calculateResult(questions, complete({ Q2: 'validated', Q4: 'none' }))
+    expect(defined.notes.some(note => note.code === 'OFFER_NEEDS_VALIDATION')).toBe(true)
+    expect(defined.notes.some(note => note.code === 'VALIDATED_OFFER_NO_RECENT_CLIENTS')).toBe(false)
+    expect(validated.notes.some(note => note.code === 'VALIDATED_OFFER_NO_RECENT_CLIENTS')).toBe(true)
+  })
+
+  it('mantiene Pilar 3 como posible paso posterior a P1 cuando la oferta ya está definida', () => {
+    const answers = complete({ Q2: 'defined', Q6: 'rare', Q10: 'p3', Q14: 'content' })
+    const result = calculateResult(questions, answers)
+    expect(result.primary === 'P3' || result.secondary === 'P3').toBe(true)
+  })
+
+  it('mantiene las evidencias esenciales pendientes y baja la confianza con información parcial', () => {
     const answers: Answers = { Q1: 'experience', Q2: 'undefined', Q10: 'p1' }
     const result = calculateResult(questions, answers)
     expect(result.answeredWeight).toBe(23)
     expect(result.missingEssentials).toEqual(['Q4', 'Q7', 'Q9'])
     expect(result.confidence).toBe('baja')
+  })
+
+  it('no elimina automáticamente un segundo pilar válido cuando P5 es prioridad', () => {
+    const answers = complete({
+      Q1: 'experience', Q2: 'validated', Q3: 'different', Q4: 'some',
+      Q5: 'unclear', Q6: 'rare', Q7: 'tools', Q8: 'assets',
+      Q9: 'organized', Q10: 'p5', Q11: 'infrastructure', Q12: 'systems',
+      Q13: 'design', Q14: 'ecosystem',
+    })
+    const result = calculateResult(questions, answers)
+    expect(result.primary).toBe('P5')
+    expect(result.secondary).not.toBeNull()
+    expect(result.secondary).not.toBe('P4')
   })
 })
