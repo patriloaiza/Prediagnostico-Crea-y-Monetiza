@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { questions } from '../src/data/questions'
-import { calculateResult } from '../src/engine'
+import { assessConsultingFit, calculateResult } from '../src/engine'
 import type { Answers, PillarId } from '../src/types'
 
 const choose = (id: keyof Answers, option: string, answers: Answers) => { answers[id] = option }
@@ -140,4 +140,52 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
     expect(result.secondary).not.toBeNull()
     expect(result.secondary).not.toBe('P4')
   })
+
+  it('clasifica como encaje claro cuando el proyecto, la forma de trabajo y las condiciones son compatibles', () => {
+    const fit = assessConsultingFit('P1', {
+      expertiseBase: 'professional_knowledge',
+      serviceExpectation: 'collaborative',
+      paymentModel: 'project_fee',
+      outcomeExpectation: 'realistic',
+      sectorFit: 'compatible',
+    })
+    expect(fit.status).toBe('clear')
+    expect(fit.blockers).toHaveLength(0)
+    expect(fit.pending).toHaveLength(0)
+  })
+
+  it('clasifica como encaje condicionado cuando faltan precisiones o validaciones', () => {
+    const fit = assessConsultingFit('P5', {
+      expertiseBase: 'professional_knowledge',
+      serviceExpectation: 'p5_implementation',
+      paymentModel: 'project_fee',
+      outcomeExpectation: 'realistic',
+      sectorFit: 'compatible',
+    })
+    expect(fit.status).toBe('conditional')
+    expect(fit.pending.some(item => item.includes('Pilar 5'))).toBe(true)
+  })
+
+  it('clasifica como no encaja ante condiciones comerciales o de alcance incompatibles', () => {
+    const fit = assessConsultingFit('P1', {
+      expertiseBase: 'professional_knowledge',
+      serviceExpectation: 'ongoing_operations',
+      paymentModel: 'commission_only',
+      outcomeExpectation: 'guaranteed_results',
+      sectorFit: 'restricted',
+    })
+    expect(fit.status).toBe('no_fit')
+    expect(fit.blockers.length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('no habilita P4 si hay negocio y clientes pero no aparece una decisión estratégica que justifique la jornada', () => {
+    const answers = complete({
+      Q1: 'consolidated', Q2: 'defined', Q4: 'some',
+      Q5: 'visible', Q6: 'system', Q7: 'ready',
+      Q11: 'authority', Q12: 'visibility', Q13: 'none', Q14: 'brand',
+    })
+    const result = calculateResult(questions, answers)
+    expect(result.primary).not.toBe('P4')
+  })
+
 })
