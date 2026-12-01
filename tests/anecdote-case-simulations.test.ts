@@ -28,11 +28,11 @@ const cases: AnecdoteCase[] = [
       expertiseBase: 'professional_knowledge',
       serviceExpectation: 'full_service',
       paymentModel: 'commission_only',
-      outcomeExpectation: 'realistic',
-      sectorFit: 'compatible',
+      outcomeExpectation: 'unsure',
+      sectorFit: 'unsure',
       aiReadiness: 'unsure',
       implementationCommitment: 'unsure',
-      budgetReadiness: 'no_budget',
+      budgetReadiness: 'unsure',
       visibilityPreference: 'unsure',
     },
     answers: {
@@ -59,7 +59,7 @@ const cases: AnecdoteCase[] = [
       serviceExpectation: 'unsure',
       paymentModel: 'unsure',
       outcomeExpectation: 'unsure',
-      sectorFit: 'compatible',
+      sectorFit: 'unsure',
       aiReadiness: 'refuses',
       implementationCommitment: 'unsure',
       budgetReadiness: 'unsure',
@@ -86,13 +86,13 @@ const cases: AnecdoteCase[] = [
       businessModel: 'none',
       clientSituation: 'none',
       expertiseBase: 'professional_knowledge',
-      serviceExpectation: 'collaborative',
+      serviceExpectation: 'unsure',
       paymentModel: 'unsure',
-      outcomeExpectation: 'realistic',
-      sectorFit: 'compatible',
+      outcomeExpectation: 'unsure',
+      sectorFit: 'unsure',
       aiReadiness: 'unsure',
       implementationCommitment: 'unwilling',
-      budgetReadiness: 'no_budget',
+      budgetReadiness: 'limited',
       visibilityPreference: 'alternatives_only',
     },
     answers: {
@@ -126,7 +126,7 @@ describe('simulaciones basadas en las tres anécdotas aportadas por Patricia', (
       expect(result.fit.blockers.some(item => item.includes('cámara'))).toBe(false)
       expect(result.fit.pending.some(item => item.includes('formatos alternativos'))).toBe(true)
     }
-    if (context.budgetReadiness === 'no_budget') {
+    if (context.budgetReadiness === 'no_budget' || context.budgetReadiness === 'limited') {
       expect(result.fit.pending.some(item => item.includes('presupuesto'))).toBe(true)
     }
   })
