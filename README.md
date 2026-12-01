@@ -20,7 +20,12 @@ npm run preview
 ```
 
 ## Estado actual
-Primera versión funcional de interfaz y motor de recomendación, en la rama `feat/mvp-prediagnostico`. No está desplegada ni conectada a GHL. Las respuestas se procesan localmente en el navegador y no se almacenan en servidor.
+MVP de prueba publicado en GitHub Pages desde la rama `feat/mvp-prediagnostico`:
+https://patriloaiza.github.io/Prediagnostico-Crea-y-Monetiza/
+
+La versión de prueba no está conectada a GHL. Las respuestas se procesan localmente en el navegador y no se envían ni almacenan en un servidor. El repositorio es público; utiliza datos ficticios durante las pruebas.
+
+La validación automatizada ejecuta las pruebas unitarias y la compilación TypeScript/Vite.
 
 ## Pilares vigentes
 1. Estrategia de Negocio
@@ -28,6 +33,13 @@ Primera versión funcional de interfaz y motor de recomendación, en la rama `fe
 3. Sistema de Contenido
 4. Jornada de Negocio Digital (8 horas; análisis, decisiones y priorización, sin implementación ni seguimiento incluido)
 5. Ecosistema Digital Llave en Mano (implementación tecnológica prediseñada durante una semana)
+
+## Criterios de puntuación
+- Distribución metodológica: 60 % evidencia, 25 % percepción y 15 % orientación.
+- La afinidad comparativa se normaliza por pilar dentro de cada dimensión para corregir diferencias entre techos de puntuación.
+- El informe conserva también una medida de apoyo directo, sin normalización, para transparentar la lectura.
+- Las reglas de elegibilidad se aplican independientemente de la puntuación: P3 requiere oferta suficientemente clara; P4 requiere actividad comercial, oferta definida y pagos recientes; P5 requiere una señal tecnológica concreta.
+- Las contradicciones se registran mediante códigos y niveles de gravedad, no mediante búsquedas de palabras en el texto.
 
 ## Reglas importantes
 - Pilar 3 requiere una oferta suficientemente clara.
