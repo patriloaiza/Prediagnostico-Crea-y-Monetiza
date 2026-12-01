@@ -1,7 +1,8 @@
 export type PillarId = 'P1' | 'P2' | 'P3' | 'P4' | 'P5'
 export type QuestionId = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'Q5' | 'Q6' | 'Q7' | 'Q8' | 'Q9' | 'Q10' | 'Q11' | 'Q12' | 'Q13' | 'Q14'
 export type QuestionDimension = 'evidence' | 'perception' | 'orientation'
-export type FitStatus = 'clear' | 'conditional' | 'no_fit'
+export type FitStatus = 'clear' | 'review'
+export type FitAlertLevel = 'red' | 'amber' | 'info'
 
 export interface AnswerOption {
   id: string
@@ -39,9 +40,17 @@ export interface AssessmentContext {
   visibilityPreference?: string
 }
 
+export interface FitAlert {
+  code: string
+  level: FitAlertLevel
+  title: string
+  detail: string
+  meetingQuestion: string
+}
+
 export interface FitAssessment {
   status: FitStatus
-  blockers: string[]
+  alerts: FitAlert[]
   pending: string[]
 }
 
