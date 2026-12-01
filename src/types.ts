@@ -33,6 +33,10 @@ export interface AssessmentContext {
   paymentModel?: string
   outcomeExpectation?: string
   sectorFit?: string
+  aiReadiness?: string
+  implementationCommitment?: string
+  budgetReadiness?: string
+  visibilityPreference?: string
 }
 
 export interface FitAssessment {
