@@ -44,75 +44,160 @@ export function assessConsultingFit(
   notes: AssessmentNote[] = [],
   hasMissingEssentials = false,
 ): FitAssessment {
-  const blockers: string[] = []
+  const alerts: FitAssessment['alerts'] = []
   const pending: string[] = []
 
-  if (context.expertiseBase === 'outside_scope') {
-    blockers.push('El proyecto no está basado en conocimiento o experiencia profesional que corresponda al alcance de CREA Y MONETIZA.')
+  const addAlert = (
+    code: string,
+    level: FitAssessment['alerts'][number]['level'],
+    title: string,
+    detail: string,
+    meetingQuestion: string,
+  ) => {
+    if (!alerts.some(alert => alert.code === code)) {
+      alerts.push({ code, level, title, detail, meetingQuestion })
+    }
   }
+
+  // Estas señales nunca descartan automáticamente a una persona.
+  // Sirven para preparar la conversación y distinguir malentendidos de incompatibilidades reales.
+  if (context.expertiseBase === 'outside_scope') {
+    addAlert('PROJECT_BASE_TO_CONFIRM', 'red', 'Base del proyecto por confirmar',
+      'La respuesta indica que el proyecto no parte de conocimiento o experiencia profesional. Puede existir un malentendido sobre el alcance de CREA Y MONETIZA.',
+      '¿Qué conocimiento, experiencia o método propio desea convertir en una propuesta?')
+  } else if (context.expertiseBase === 'developing') {
+    addAlert('EXPERTISE_TO_STRUCTURE', 'amber', 'Experiencia por estructurar',
+      'La persona todavía está definiendo cómo convertir su experiencia en una propuesta.',
+      '¿Qué experiencia ya puede aportar y qué necesita desarrollar antes de estructurar la oferta?')
+  }
+
   if (context.serviceExpectation === 'full_service') {
-    blockers.push('Se busca una ejecución integral hecha por la consultora, más allá de la implementación tecnológica prediseñada del Pilar 5.')
+    addAlert('FULL_SERVICE_EXPECTATION', 'red', 'Expectativa de ejecución integral',
+      'La persona espera que la consultora haga tanto la estrategia como toda la ejecución. Tu modalidad habitual es trabajar la estrategia en conjunto; la implementación llave en mano corresponde al alcance prediseñado del Pilar 5.',
+      '¿Busca que le hagan todo el trabajo o estaría dispuesta a trabajar la estrategia y asumir la ejecución acordada?')
   }
   if (context.serviceExpectation === 'ongoing_operations') {
-    blockers.push('Se requieren tareas operativas internas o disponibilidad indefinida de la consultora.')
+    addAlert('ONGOING_OPERATIONS_EXPECTATION', 'red', 'Expectativa de operación continua',
+      'La persona indica que necesita tareas operativas internas o disponibilidad indefinida. Conviene aclarar qué tareas concretas espera delegar.',
+      '¿Qué tareas espera que asumas y cuáles puede ejecutar ella o su equipo?')
   }
   if (context.serviceExpectation === 'course') {
-    blockers.push('Se está buscando un curso o formación, y CREA Y MONETIZA ofrece consultoría estratégica y una implementación tecnológica prediseñada, no cursos.')
+    addAlert('COURSE_EXPECTATION', 'red', 'Busca formación o un curso',
+      'La persona puede estar interpretando CREA Y MONETIZA como un curso. La oferta que se está evaluando es consultoría estratégica y, cuando corresponde, implementación prediseñada.',
+      '¿Busca aprender de forma autónoma o necesita resolver una situación concreta con acompañamiento estratégico?')
   }
+  if (context.serviceExpectation === 'unsure' || !context.serviceExpectation) {
+    pending.push('Aclarar qué tipo de acompañamiento espera y explicarle las diferencias entre consultoría conjunta e implementación prediseñada.')
+  } else if (context.serviceExpectation === 'p5_implementation' && primary !== 'P5') {
+    addAlert('P5_EXPECTATION_MISMATCH', 'amber', 'Expectativa tecnológica distinta de la prioridad detectada',
+      'La persona llega buscando implementación tecnológica, pero las respuestas apuntan primero a otra necesidad.',
+      '¿Qué resultado espera obtener con la tecnología y estaría dispuesta a resolver primero la necesidad que muestra el diagnóstico?')
+  } else if (context.serviceExpectation === 'collaborative' && primary === 'P5') {
+    addAlert('P5_SCOPE_CONFIRMATION', 'amber', 'Confirmar el alcance del Pilar 5',
+      'La prioridad detectada es el ecosistema llave en mano, aunque la persona declaró buscar consultoría conjunta.',
+      '¿Necesita que se implementen los activos prediseñados del ecosistema o busca únicamente orientación estratégica?')
+  }
+
   if (context.paymentModel === 'commission_only') {
-    blockers.push('La modalidad de pago propuesta es exclusivamente por comisión o resultados.')
+    addAlert('COMMISSION_ONLY_PROPOSAL', 'red', 'Propuesta de pago exclusivamente por comisiones',
+      'La propuesta descrita consiste en realizar el trabajo y cobrar después según las ventas. Esta modalidad no corresponde a tus condiciones habituales, pero conviene confirmar si es una exigencia firme o una forma imprecisa de plantear la alianza.',
+      '¿Estaría dispuesta a contratar un proyecto con alcance, honorarios y condiciones de pago definidos, sin depender de comisiones futuras?')
+  } else if (!context.paymentModel || context.paymentModel === 'unsure') {
+    pending.push('Confirmar si acepta contratar un proyecto con alcance y honorarios definidos.')
   }
+
   if (context.outcomeExpectation === 'guaranteed_results') {
-    blockers.push('Se esperan garantías de ventas, ingresos, seguidores, viralidad u otros resultados que no se pueden prometer.')
+    addAlert('GUARANTEED_RESULTS_EXPECTATION', 'red', 'Expectativa de resultados garantizados',
+      'La persona espera garantías de ventas, ingresos, seguidores o viralidad. Puede ser necesario explicar qué resultados dependen de la estrategia y cuáles no se pueden garantizar.',
+      '¿Comprende que la consultoría entrega estrategia y activos acordados, pero no garantiza cifras de ventas, ingresos, seguidores ni viralidad?')
+  } else if (!context.outcomeExpectation || context.outcomeExpectation === 'unsure') {
+    pending.push('Alinear expectativas sobre resultados, responsabilidades y límites de la consultoría.')
   }
+
   if (context.sectorFit === 'restricted') {
-    blockers.push('La actividad declarada pertenece a un ámbito excluido de las condiciones de trabajo de la consultoría.')
+    addAlert('SECTOR_SCOPE_REVIEW', 'red', 'Actividad que requiere revisión de alcance',
+      'La actividad declarada podría estar dentro de los ámbitos excluidos. No debe tomarse una decisión automática solo con esta respuesta; requiere confirmar la actividad específica antes de aceptar el proyecto.',
+      '¿Cuál es exactamente el producto, servicio o actividad que desea promover?')
+  } else if (!context.sectorFit || context.sectorFit === 'unsure') {
+    pending.push('Precisar el sector y la actividad concreta antes de confirmar el alcance.')
   }
 
   if (context.aiReadiness === 'refuses') {
-    blockers.push('La persona no está dispuesta a utilizar IA, aunque la metodología y la promesa de trabajo requieren apertura a explorarla como apoyo para potenciar su conocimiento.')
+    addAlert('AI_RESISTANCE', 'red', 'Resistencia al uso de inteligencia artificial',
+      'La persona dice que no desea utilizar IA. Puede tratarse de temor, desconocimiento o una negativa definitiva; la sesión debe aclarar cuál de las tres situaciones describe su postura.',
+      '¿Estaría dispuesta a conocer usos concretos, graduales y bajo su control para potenciar su conocimiento, o ha decidido no utilizar IA en absoluto?')
+  } else if (context.aiReadiness === 'cautious') {
+    addAlert('AI_CAUTION', 'amber', 'Temor o cautela frente a la IA',
+      'La persona expresa dudas, pero podría explorar su uso gradual. No es una incompatibilidad automática.',
+      '¿Qué le preocupa de la IA y qué uso pequeño y controlado estaría dispuesta a probar?')
+  } else if (!context.aiReadiness || context.aiReadiness === 'unsure') {
+    pending.push('Explorar qué conoce, qué le preocupa y qué disposición tiene frente al uso de IA.')
   }
+
   if (context.implementationCommitment === 'unwilling') {
-    blockers.push('La persona no está dispuesta a comprometerse con las tareas, decisiones e implementación que corresponden a su lado del proceso.')
+    addAlert('IMPLEMENTATION_COMMITMENT', 'red', 'Bajo compromiso con la ejecución',
+      'La persona indica que no puede asumir tareas, decisiones o entrega de insumos. Puede estar esperando un servicio hecho por completo por la consultora o no tener disponibilidad real.',
+      '¿Qué parte concreta del trabajo está dispuesta a asumir ella o su equipo y con qué tiempo y fechas?')
+  } else if (context.implementationCommitment === 'limited') {
+    addAlert('LIMITED_IMPLEMENTATION_CAPACITY', 'amber', 'Capacidad limitada para implementar',
+      'La persona muestra disposición, pero anticipa limitaciones de tiempo o capacidad. Conviene ajustar el alcance y las tareas.',
+      '¿Cuánto tiempo puede dedicar realmente al proyecto y qué tareas puede asumir?')
+  } else if (!context.implementationCommitment || context.implementationCommitment === 'unsure') {
+    pending.push('Aclarar el compromiso para tomar decisiones, entregar insumos y ejecutar las tareas acordadas.')
+  }
+
+  if (context.budgetReadiness === 'no_budget') {
+    addAlert('NO_CURRENT_BUDGET', 'amber', 'Sin presupuesto disponible por ahora',
+      'La persona indica que actualmente no cuenta con presupuesto. Esto no es un juicio sobre su potencial, pero sí debe aclararse antes de preparar una propuesta.',
+      '¿No tiene presupuesto en este momento o esperaba un modelo gratuito, por comisión o de pago posterior?')
+  } else if (context.budgetReadiness === 'limited') {
+    addAlert('LIMITED_BUDGET', 'amber', 'Presupuesto limitado',
+      'La persona desea invertir poco. Conviene conocer el presupuesto real y comparar si existe un alcance viable, sin reducir artificialmente el trabajo necesario.',
+      '¿Qué presupuesto tiene previsto y qué alcance espera cubrir con esa inversión?')
+  } else if (!context.budgetReadiness || context.budgetReadiness === 'unsure') {
+    pending.push('Confirmar la disponibilidad de inversión para un proyecto con alcance y honorarios definidos.')
+  }
+
+  if (context.visibilityPreference === 'alternatives_only') {
+    addAlert('CAMERA_NOT_REQUIRED', 'info', 'Prefiere no aparecer en cámara',
+      'No aparecer en cámara no es motivo de descarte. Se pueden explorar formatos escritos, audio, presentaciones y otros activos de autoridad.',
+      '¿Qué formatos estaría dispuesta a utilizar para hacer visible su experiencia sin aparecer en cámara?')
+  } else if (context.visibilityPreference === 'no_public_visibility') {
+    addAlert('PUBLIC_VISIBILITY_HESITATION', 'amber', 'Resistencia a la visibilidad pública',
+      'El objetivo declarado puede requerir visibilidad, pero la persona no desea mostrar públicamente su marca o experiencia.',
+      '¿Aceptaría formas de visibilidad compatibles con sus límites, como contenidos escritos, marca de empresa o colaboraciones?')
+  } else if (!context.visibilityPreference || context.visibilityPreference === 'unsure') {
+    pending.push('Aclarar qué nivel de visibilidad desea y qué formatos puede sostener.')
   }
 
   if (!primary) pending.push('Completar el prediagnóstico para identificar una prioridad de trabajo.')
-  if (hasMissingEssentials) pending.push('Completar las respuestas esenciales sobre oferta, clientes, capacidad y procesos antes de confirmar el encaje.')
-  if (!context.expertiseBase) pending.push('Confirmar que el proyecto se apoya en conocimiento o experiencia profesional.')
-  else if (context.expertiseBase === 'developing') pending.push('Precisar la experiencia, el conocimiento y el problema profesional que se desea convertir en una oferta.')
-
-  if (!context.serviceExpectation) pending.push('Aclarar qué tipo de acompañamiento se está buscando.')
-  else if (context.serviceExpectation === 'unsure') pending.push('Aclarar si se busca trabajar la estrategia en conjunto o implementar el paquete tecnológico prediseñado.')
-  else if (context.serviceExpectation === 'p5_implementation' && primary !== 'P5') {
-    pending.push('La persona busca implementación tecnológica, pero las respuestas todavía no confirman que el Pilar 5 sea la prioridad adecuada.')
-  } else if (context.serviceExpectation === 'collaborative' && primary === 'P5') {
-    pending.push('La prioridad detectada es el Pilar 5, que incluye implementación prediseñada. Confirmar que la persona realmente necesita y desea ese alcance.')
+  if (hasMissingEssentials) {
+    addAlert('INCOMPLETE_DIAGNOSTIC', 'amber', 'Información esencial pendiente',
+      'Faltan respuestas necesarias para interpretar con suficiente fundamento la situación del prospecto.',
+      '¿Podemos completar las preguntas pendientes antes de confirmar el pilar y el alcance?')
   }
 
-  if (!context.paymentModel || context.paymentModel === 'unsure') pending.push('Confirmar que existe disposición para contratar un proyecto con alcance y honorarios definidos.')
-  if (!context.outcomeExpectation || context.outcomeExpectation === 'unsure') pending.push('Alinear las expectativas sobre resultados y límites de la consultoría.')
-  if (!context.sectorFit || context.sectorFit === 'unsure') pending.push('Confirmar que la actividad no pertenece a los ámbitos excluidos.')
-  if (!context.aiReadiness || context.aiReadiness === 'unsure') pending.push('Aclarar la disposición a explorar el uso de IA en el proceso.')
-  else if (context.aiReadiness === 'cautious') pending.push('Conversar sobre los temores frente a la IA y acordar un uso gradual, práctico y bajo control de la persona.')
-  if (!context.implementationCommitment || context.implementationCommitment === 'unsure') pending.push('Confirmar el compromiso para tomar decisiones, entregar insumos y ejecutar las tareas acordadas.')
-  else if (context.implementationCommitment === 'limited') pending.push('Acordar de antemano el tiempo y la capacidad real para ejecutar las tareas entre sesiones.')
-  if (!context.budgetReadiness || context.budgetReadiness === 'unsure') pending.push('Confirmar la disponibilidad de inversión para un proyecto con alcance y honorarios definidos.')
-  else if (context.budgetReadiness === 'limited') pending.push('Definir un alcance realista y confirmar si existe presupuesto suficiente para contratarlo.')
-  else if (context.budgetReadiness === 'no_budget') pending.push('La persona indica que actualmente no cuenta con presupuesto; no se debe preparar una propuesta hasta confirmar disponibilidad de inversión.')
-  if (!context.visibilityPreference || context.visibilityPreference === 'unsure') pending.push('Aclarar qué nivel de visibilidad está dispuesta a asumir y qué formatos puede sostener.')
-  else if (context.visibilityPreference === 'alternatives_only') pending.push('No desea salir en cámara; explorar formatos alternativos de visibilidad antes de recomendar Marca de Autoridad o Sistema de Contenido.')
+  if (primary === 'P5') {
+    addAlert('P5_SCOPE_VALIDATION', 'amber', 'Alcance del ecosistema por validar',
+      'La afinidad tecnológica no confirma por sí sola que el ecosistema prediseñado cubra todo lo que la persona necesita.',
+      '¿Qué activos, procesos, accesos e insumos tiene disponibles y qué espera que quede implementado?')
+  }
 
-  if (primary === 'P5') pending.push('Validar que el objetivo, los activos, los accesos y los procesos encajan con la solución prediseñada del Pilar 5.')
   if (primary === 'P4' && notes.some(note => note.code === 'CONTEXT_CLIENTS_MISMATCH')) {
-    pending.push('Aclarar la contradicción sobre la situación actual de clientes antes de confirmar la Jornada de Negocio Digital.')
+    addAlert('P4_CLIENT_CONTEXT', 'amber', 'Situación comercial contradictoria',
+      'Las respuestas iniciales y las respuestas sobre pagos recientes no coinciden.',
+      '¿Cuál es la situación real de su actividad y de sus clientes pagadores en los últimos seis meses?')
   }
+
   notes.filter(note => note.severity === 'alta' || note.severity === 'media').forEach(note => {
-    pending.push('Revisar en conversación: ' + note.message)
+    addAlert(note.code, note.severity === 'alta' ? 'red' : 'amber', 'Respuesta que requiere aclaración',
+      note.message,
+      '¿Puede ampliar esta respuesta y confirmar cuál de las opciones describe mejor su situación?')
   })
 
   return {
-    status: blockers.length ? 'no_fit' : pending.length ? 'conditional' : 'clear',
-    blockers,
+    status: alerts.some(alert => alert.level === 'red' || alert.level === 'amber') || pending.length ? 'review' : 'clear',
+    alerts,
     pending: [...new Set(pending)],
   }
 }
