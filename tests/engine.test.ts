@@ -148,6 +148,10 @@ describe('motor de prediagnóstico CREA Y MONETIZA', () => {
       paymentModel: 'project_fee',
       outcomeExpectation: 'realistic',
       sectorFit: 'compatible',
+      aiReadiness: 'open',
+      implementationCommitment: 'ready',
+      budgetReadiness: 'allocated',
+      visibilityPreference: 'on_camera',
     })
     expect(fit.status).toBe('clear')
     expect(fit.blockers).toHaveLength(0)
