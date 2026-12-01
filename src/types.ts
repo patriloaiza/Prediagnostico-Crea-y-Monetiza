@@ -28,11 +28,11 @@ export type Answers = Partial<Record<QuestionId, string>>
 export interface AssessmentContext {
   businessModel?: string
   clientSituation?: string
-  expertiseBase?: 'professional_knowledge' | 'developing' | 'outside_scope'
-  serviceExpectation?: 'collaborative' | 'p5_implementation' | 'full_service' | 'ongoing_operations' | 'course' | 'unsure'
-  paymentModel?: 'project_fee' | 'commission_only' | 'unsure'
-  outcomeExpectation?: 'realistic' | 'guaranteed_results' | 'unsure'
-  sectorFit?: 'compatible' | 'restricted' | 'unsure'
+  expertiseBase?: 'professional_knowledge' | 'developing' | 'outside_scope' | ''
+  serviceExpectation?: 'collaborative' | 'p5_implementation' | 'full_service' | 'ongoing_operations' | 'course' | 'unsure' | ''
+  paymentModel?: 'project_fee' | 'commission_only' | 'unsure' | ''
+  outcomeExpectation?: 'realistic' | 'guaranteed_results' | 'unsure' | ''
+  sectorFit?: 'compatible' | 'restricted' | 'unsure' | ''
 }
 
 export interface FitAssessment {
