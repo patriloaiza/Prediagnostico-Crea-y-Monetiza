@@ -258,6 +258,11 @@ function App() {
             <div><strong>A quién ayudas</strong><p>{context.audience}</p></div>
             {context.businessModel && <div><strong>Modelo comercial</strong><p>{contextLabel(context.businessModel)}</p></div>}
             <div><strong>Situación con clientes</strong><p>{contextLabel(context.clientSituation)}</p></div>
+            <div><strong>Base del proyecto</strong><p>{contextLabel(context.expertiseBase)}</p></div>
+            <div><strong>Tipo de acompañamiento</strong><p>{contextLabel(context.serviceExpectation)}</p></div>
+            <div><strong>Modalidad de pago</strong><p>{contextLabel(context.paymentModel)}</p></div>
+            <div><strong>Expectativas de resultados</strong><p>{contextLabel(context.outcomeExpectation)}</p></div>
+            <div><strong>Ámbito de actividad</strong><p>{contextLabel(context.sectorFit)}</p></div>
             {context.brand && <div><strong>Marca / empresa</strong><p>{context.brand}</p></div>}
             {context.role && <div><strong>Rol</strong><p>{context.role}</p></div>}
           </div>
